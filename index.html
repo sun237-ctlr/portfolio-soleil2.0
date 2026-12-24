@@ -3,61 +3,59 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    
-    <meta name="description" content="Nadia Soleil - Full-Stack Developer & AI Enthusiast. Créatrice de solutions web élégantes avec React, Node.js, Python et architecture IA. Diplômée en Génie Informatique de l'IUT de Douala.">
-    <meta name="keywords" content="Developer, Full-Stack, React, Node.js, Python, PostgreSQL, AI, Machine Learning, Douala, Cameroon, Web Development">
+    <title>Nadia Soleil, développeuse full-stack à Douala</title>
+    <meta name="description" content="Portfolio de Nadia Soleil, développeuse full-stack à Douala : React, Node.js, Python, PostgreSQL et IA appliquée.">
     <meta name="author" content="Nadia Soleil">
-    <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#D4A5A5">
-    
+    <meta name="theme-color" content="#faf7f2">
+    <link rel="canonical" href="https://portfolio-soleil2-0-7upp.vercel.app/">
+    <link rel="alternate" hreflang="fr" href="https://portfolio-soleil2-0-7upp.vercel.app/">
+    <link rel="alternate" hreflang="en" href="https://portfolio-soleil2-0-7upp.vercel.app/en/">
+
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://nadia-soleil.dev">
-    <meta property="og:title" content="Nadia Soleil - Full-Stack Developer & AI Enthusiast">
-    <meta property="og:description" content="Créatrice de solutions web élégantes. React • Node.js • Python • PostgreSQL • FastAPI">
-    <meta property="og:image" content="https://nadia-soleil.dev/og-image.jpg">
+    <meta property="og:url" content="https://portfolio-soleil2-0-7upp.vercel.app/">
+    <meta property="og:title" content="Nadia Soleil, développeuse full-stack">
+    <meta property="og:description" content="React, Node.js, Python, PostgreSQL et IA appliquée. Découvrez mes projets.">
+    <meta property="og:image" content="https://portfolio-soleil2-0-7upp.vercel.app/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="fr_FR">
-    
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Nadia Soleil - Full-Stack Developer">
     <meta name="twitter:creator" content="@SoleilN30041">
-    
-    <link rel="canonical" href="https://nadia-soleil.dev">
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="manifest" href="/site.webmanifest">
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@300;400;700&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <title>Nadia Soleil - Full-Stack Developer & AI Enthusiast</title>
-    
+
+    <script>
+      // Applique le thème avant le premier affichage (pas de flash).
+      (function (d) {
+        var t; try { t = localStorage.getItem('theme') } catch (e) {}
+        d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      })(document.documentElement)
+    </script>
+
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P95DFHL9PE"></script>
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-P95DFHL9PE');
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-P95DFHL9PE');
     </script>
 
     <script type="application/ld+json">
-    {
+      {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Nadia Soleil",
-        "url": "https://nadia-soleil.dev",
-        "email": "soleilnzepang@gmail.com",
-        "jobTitle": "Full-Stack Developer",
+        "url": "https://portfolio-soleil2-0-7upp.vercel.app/",
+        "email": "mailto:soleilnzepang@gmail.com",
+        "jobTitle": "Développeuse full-stack",
+        "address": { "@type": "PostalAddress", "addressLocality": "Douala", "addressCountry": "CM" },
         "sameAs": ["https://github.com/sun237-ctlr", "https://twitter.com/SoleilN30041"]
-    }
+      }
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

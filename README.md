@@ -1,16 +1,20 @@
-# React + Vite
+# Portfolio de Nadia Soleil
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite, pré-rendu en HTML statique, FR/EN, thème clair et sombre.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev      # développement
+npm run build    # production (dans dist/)
+npm run preview
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Modifier le contenu
+Tout est dans `src/content.js`.
 
-## React Compiler
+- **Photo** : ajouter `public/photo.jpg` puis `photo: '/photo.jpg'`
+- **CV** : ajouter `public/cv-nadia-soleil.pdf` puis `cv: '/cv-nadia-soleil.pdf'`
+- **Liens des projets** : renseigner `code` et `demo`
+- **Certifications** : remplir la liste `certifications` (la section apparaît seule)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Si vous changez de domaine, remplacez l'adresse dans `index.html`, `public/robots.txt` et `public/sitemap.xml`.

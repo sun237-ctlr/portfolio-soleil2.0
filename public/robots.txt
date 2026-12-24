@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://portfolio-soleil2-0-7upp.vercel.app/sitemap.xml

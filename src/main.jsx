@@ -1,10 +1,15 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import '@fontsource-variable/lora'
+import '@fontsource-variable/lora/wght-italic.css'
+import '@fontsource-variable/dm-sans'
 import './index.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')
+const lang = location.pathname.startsWith('/en') ? 'en' : 'fr'
+const app = <StrictMode><App lang={lang} /></StrictMode>
+
+// En production le HTML est pré-généré (voir scripts/prerender.js).
+if (root.firstElementChild) hydrateRoot(root, app)
+else createRoot(root).render(app)
