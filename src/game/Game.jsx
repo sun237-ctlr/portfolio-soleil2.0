@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown } from 'lucide-react'
+import { profile, projects, timeline, ui } from '../content'
+import { SCENERY, STEP, drawGround, drawHero, drawHills, drawSky } from './draw'
+import './game.css'
+
+const PX = 3 // pixels de défilement pour un pixel du jeu
+const SCENE = ['townhall', 'board', 'arcade', 'servers']
+
+function stations(lang) {
+  const tr = (v) => (typeof v === 'object' && !Array.isArray(v) ? v[lang] : v)
+  const step = (i, scene) => ({ scene, label: tr(timeline[i].year), title: tr(timeline[i].title), text: tr(timeline[i].text), tags: [] })
+  return [
+    { scene: 'start', start: true },
+    step(0, 'school'),
+    step(1, 'campus'),
+    step(2, 'office'),
+    ...projects.map((p, i) => ({ scene: SCENE[i], label: tr(p.kind), title: p.title, text: tr(p.summary), tags: p.tech.slice(0, 4), link: `#p-${p.id}` })),
+    { scene: 'mail', label: tr({ fr: 'Fin du niveau', en: 'End of level' }), title: ui[lang].contactTitle, text: ui[lang].contactLead, tags: [], link: '#contact', end: true },
+  ]
+}
+
+// Objets à ramasser, entre les étapes. Un sur deux est en hauteur : il faut sauter.
+const ITEMS = ['HTML', 'CSS', 'JS', 'React', 'Node', 'Python', 'SQL', 'Git', 'Flask', 'Docker', 'FastAPI', 'Ollama']
+  .map((name, i) => ({ name, x: STEP * (i < 8 ? i : i - 8 + 0.3) + (i < 8 ? 150 : 180), high: i % 2 === 1 }))
+
+export default function Game({ lang }) {
+  const t = ui[lang].game
+  const list = stations(lang)
+  const end = STEP * (list.length - 1)
+  const section = useRef(null)
+  const canvas = useRef(null)
+  const input = useRef({ dir: 0, jump: false })
+  const [current, setCurrent] = useState(0)
+  const [got, setGot] = useState(0)
+
+  useEffect(() => {
+    const el = section.current
+    const cv = canvas.current
+    const ctx = cv.getContext('2d')
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const taken = new Set()
+    let raf, w = 0, h = 0, last = 0, tick = 0, y = 0, vy = 0, prev = 0, facing = 1, walking = 0, station = -1
+
+    const resize = () => {
+      const r = cv.getBoundingClientRect()
+      const scale = r.width < 700 ? 2 : Math.max(2, Math.floor(r.height / 260))
+      w = cv.width = Math.ceil(r.width / scale)
+      h = cv.height = Math.ceil(r.height / scale)
+      ctx.imageSmoothingEnabled = false
+    }
+    const range = () => el.offsetHeight - cv.parentElement.offsetHeight
+    const playing = () => el.getBoundingClientRect().bottom > innerHeight * 0.6
+
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame)
+      const dt = Math.min((now - (last || now)) / 16.67, 3)
+      last = now
+      if (!playing()) return
+      tick += calm ? 0 : dt
+      const ctl = input.current
+      if (ctl.dir) window.scrollBy({ top: ctl.dir * 2.4 * PX * dt, behavior: 'instant' })
+      const progress = Math.min(1, Math.max(0, (68 - el.getBoundingClientRect().top) / range()))
+      const pos = progress * end
+      const moved = pos - prev
+      prev = pos
+      if (Math.abs(moved) > 0.05) { facing = Math.sign(moved); walking = 8 } else walking = Math.max(0, walking - dt)
+
+      if (ctl.jump && y === 0) vy = 6.2
+      ctl.jump = false
+      y += vy * dt
+      vy -= 0.34 * dt
+      if (y <= 0) { y = 0; vy = 0 }
+
+      const ground = h - (w < 400 ? 50 : 40)
+      const me = w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)
+      const cam = pos - me
+      drawSky(ctx, w, h, progress)
+      drawHills(ctx, w, ground, cam, 0.2, 'rgba(60,40,70,.35)', 44)
+      drawHills(ctx, w, ground, cam, 0.45, 'rgba(62,74,55,.65)', 26)
+      for (let i = 0; i < list.length; i++) {
+        const x = i * STEP + 46 - cam
+        if (x > -80 && x < w + 80) SCENERY[list[i].scene](ctx, x, ground, tick, progress > 0.55)
+      }
+      drawGround(ctx, w, h, ground, cam)
+
+      ctx.font = '8px monospace'
+      ctx.textAlign = 'center'
+      for (const it of ITEMS) {
+        if (taken.has(it.name)) continue
+        const x = it.x - cam
+        const iy = ground - (it.high ? 68 : 22) + Math.round(Math.sin(tick / 14 + it.x) * 2)
+        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 16 - iy) < 26) { taken.add(it.name); setGot(taken.size); continue }
+        if (x < -30 || x > w + 30) continue
+        const half = Math.ceil(ctx.measureText(it.name).width / 2) + 4
+        ctx.fillStyle = '#2b1b1b'; ctx.fillRect(Math.round(x - half - 1), iy - 8, half * 2 + 2, 14)
+        ctx.fillStyle = '#ffd9a0'; ctx.fillRect(Math.round(x - half), iy - 7, half * 2, 12)
+        ctx.fillStyle = '#2b1b1b'; ctx.fillText(it.name, Math.round(x), iy + 2)
+      }
+
+      const pose = y > 0 ? 'a' : walking ? (Math.floor(pos / 9) % 2 ? 'a' : 'b') : 'idle'
+      drawHero(ctx, me, ground - y, { frame: pose, facing })
+
+      const near = Math.round(pos / STEP)
+      if (near !== station) { station = near; setCurrent(near) }
+    }
+
+    const typing = (e) => e.target.closest?.('input, textarea, select, button, a')
+    const down = (e) => {
+      if (!playing() || e.altKey || e.ctrlKey || e.metaKey) return
+      const side = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (side) { input.current.dir = side; e.preventDefault() }
+      else if ((e.key === 'ArrowUp' || e.key === ' ') && !typing(e)) { input.current.jump = true; e.preventDefault() }
+    }
+    const up = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') input.current.dir = 0 }
+    const stop = () => { input.current.dir = 0 }
+
+    const ro = new ResizeObserver(resize)
+    ro.observe(cv)
+    resize()
+    raf = requestAnimationFrame(frame)
+    addEventListener('keydown', down)
+    addEventListener('keyup', up)
+    addEventListener('blur', stop)
+    addEventListener('pointerup', stop)
+    addEventListener('pointercancel', stop)
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect()
+      removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', stop)
+      removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop)
+    }
+  }, [end, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goTo = (i) => {
+    const el = section.current
+    const range = el.offsetHeight - canvas.current.parentElement.offsetHeight
+    window.scrollTo({ top: el.offsetTop - 68 + (range * i) / (list.length - 1) })
+  }
+  const hold = (dir) => ({
+    onPointerDown: (e) => { e.preventDefault(); input.current.dir = dir },
+    onPointerLeave: () => { input.current.dir = 0 },
+    onContextMenu: (e) => e.preventDefault(),
+    onKeyDown: (e) => { if (e.key === 'Enter') input.current.dir = dir },
+    onKeyUp: () => { input.current.dir = 0 },
+  })
+  const s = list[current]
+
+  return (
+    <div id="top" className="game" ref={section} style={{ '--travel': `${end * PX}px` }}>
+      <div className="stage">
+        <canvas ref={canvas} aria-hidden="true" />
+        <div className="hud">
+          <ol className="dots">
+            {list.map((x, i) => (
+              <li key={x.scene}><button className={i === current ? 'on' : ''} onClick={() => goTo(i)} aria-label={`${t.stage} ${i + 1} : ${x.start ? t.start : x.title}`} /></li>
+            ))}
+          </ol>
+          <span className="score">{t.items} {got}/{ITEMS.length}</span>
+          <a className="pill" href="#work">{t.skip} <ChevronsDown size={15} /></a>
+        </div>
+
+        <div className={s.start ? 'card card-start' : 'card'} aria-live="polite">
+          <h1 className={s.start ? '' : 'sr'}>{profile.name}<span>{ui[lang].role}</span></h1>
+          {s.start ? (
+            <p>{t.how}</p>
+          ) : (
+            <>
+              <p className="kicker">{s.label}</p>
+              <h2>{s.title}</h2>
+              <p>{s.text}</p>
+              {s.tags.length > 0 && <ul>{s.tags.map((x) => <li key={x}>{x}</li>)}</ul>}
+              {s.link && <a className="pill solid" href={s.link}>{s.end ? ui[lang].write : t.more} <ArrowRight size={15} /></a>}
+              {s.end && got === ITEMS.length && <p className="kicker">{t.all}</p>}
+            </>
+          )}
+        </div>
+
+        <div className="pad">
+          <button {...hold(-1)} aria-label={t.left}><ArrowLeft /></button>
+          <button {...hold(1)} aria-label={t.right}><ArrowRight /></button>
+          <button className="jump" onPointerDown={(e) => { e.preventDefault(); input.current.jump = true }} onClick={(e) => { if (e.detail === 0) input.current.jump = true }} aria-label={t.jump}><ArrowUp /></button>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Download, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, X } from 'lucide-react'
+import Game from './game/Game.jsx'
 import { certifications, profile, projects, skills, timeline, ui } from './content'
 
 const ICONS = { code: Code2, server: Server, database: Database, cloud: Cloud, spark: Sparkles }
@@ -185,26 +186,12 @@ export default function App({ lang = 'fr' }) {
       </header>
 
       <main id="content">
-        <div id="top" className="hero wrap">
-          <div>
-            <p className="eyebrow"><span className="dot" />{profile.name} · {t.role}</p>
-            <h1>{t.headline[0]}<em>{t.headline[1]}</em>{t.headline[2]}</h1>
-            <p className="intro">{t.intro}</p>
-            <div className="actions">
-              <a className="btn btn-solid" href="#work">{t.see} <ArrowRight size={17} /></a>
-              <a className="btn" href="#contact"><Mail size={17} /> {t.write}</a>
-              {profile.cv && <a className="btn" href={profile.cv} download><Download size={17} /> {t.cv}</a>}
-            </div>
-          </div>
-          <dl className="facts">
-            {t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          </dl>
-        </div>
+        <Game lang={lang} />
 
         <section id="work" className="wrap">
           <div className="head" data-reveal><h2>{t.workTitle}</h2><p>{t.workLead}</p></div>
           {projects.map((p, i) => (
-            <article className="project" key={p.id} data-reveal>
+            <article id={`p-${p.id}`} className="project" key={p.id} data-reveal>
               <div className="visual"><Diagram project={{ ...p, side: tr(p.side) }} label={t.archi} /></div>
               <div className="body">
                 <p className="eyebrow">{String(i + 1).padStart(2, '0')} · {tr(p.kind)}</p>
@@ -246,6 +233,10 @@ export default function App({ lang = 'fr' }) {
             <div className="about-text" data-reveal>
               {profile.photo && <img className="photo" src={profile.photo} alt={profile.name} width="160" height="160" loading="lazy" />}
               {t.about.map((p) => <p key={p}>{p}</p>)}
+              <dl className="facts">
+                {t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              </dl>
+              {profile.cv && <a className="btn" href={profile.cv} download>{t.cv}</a>}
               <blockquote>{t.quote}</blockquote>
             </div>
             <div data-reveal>
