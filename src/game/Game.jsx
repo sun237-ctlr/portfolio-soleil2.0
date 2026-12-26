@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
-import { SCENERY, STEP, drawGround, drawHero, drawHills, drawSky } from './draw'
+import { STEP, drawGround, drawHills, drawSky } from './draw'
+import { drawHero, drawScene } from './sprites'
 import './game.css'
 
 const PX = 3 // pixels de défilement pour un pixel du jeu
@@ -80,7 +81,7 @@ export default function Game({ lang }) {
       drawHills(ctx, w, ground, cam, 0.45, 'rgba(62,74,55,.65)', 26)
       for (let i = 0; i < list.length; i++) {
         const x = i * STEP + 46 - cam
-        if (x > -80 && x < w + 80) SCENERY[list[i].scene](ctx, x, ground, tick, progress > 0.55)
+        if (x > -100 && x < w + 100) drawScene(ctx, list[i].scene, x, ground, tick, progress > 0.55)
       }
       drawGround(ctx, w, h, ground, cam)
 
@@ -90,7 +91,7 @@ export default function Game({ lang }) {
         if (taken.has(it.name)) continue
         const x = it.x - cam
         const iy = ground - (it.high ? 68 : 22) + Math.round(Math.sin(tick / 14 + it.x) * 2)
-        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 16 - iy) < 26) { taken.add(it.name); setGot(taken.size); continue }
+        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); continue }
         if (x < -30 || x > w + 30) continue
         const half = Math.ceil(ctx.measureText(it.name).width / 2) + 4
         ctx.fillStyle = '#2b1b1b'; ctx.fillRect(Math.round(x - half - 1), iy - 8, half * 2 + 2, 14)
@@ -98,8 +99,8 @@ export default function Game({ lang }) {
         ctx.fillStyle = '#2b1b1b'; ctx.fillText(it.name, Math.round(x), iy + 2)
       }
 
-      const pose = y > 0 ? 'a' : walking ? (Math.floor(pos / 9) % 2 ? 'a' : 'b') : 'idle'
-      drawHero(ctx, me, ground - y, { frame: pose, facing })
+      const shadow = Math.max(4, 11 - Math.round(y / 8))
+      drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
 
       const near = Math.round(pos / STEP)
       if (near !== station) { station = near; setCurrent(near) }
