@@ -6,7 +6,7 @@ export const profile = {
   email: 'soleilnzepang@gmail.com',
   github: 'https://github.com/sun237-ctlr',
   location: 'Douala, Cameroun',
-  formspree: 'https://formspree.io/f/xgogydZp',
+  formspree: 'https://formspree.io/f/xgogydzp',
   // Mettez le fichier dans public/ puis indiquez son chemin. Tant que c'est null, rien de cassé ne s'affiche.
   photo: null, // ex. '/photo.jpg'
   cv: null, // ex. '/cv-nadia-soleil.pdf'
