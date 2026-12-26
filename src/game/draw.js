@@ -1,17 +1,31 @@
 // Tout le décor est dessiné en rectangles : aucune image à charger, aucun personnage emprunté.
 export const STEP = 300 // distance entre deux étapes, en pixels du jeu
 
-// Couleurs du personnage : modifiables librement.
-const HERO = { h: '#241712', s: '#8d5a3b', e: '#1b100c', t: '#d4a5a5', p: '#55693f', w: '#faf7f2' }
+// Personnage : foulard rose, lunettes relevées sur la tête, tunique rose.
+const HERO = { f: '#eac3bd', d: '#c99a96', s: '#8d5a3b', e: '#1b100c', m: '#6e3a33', g: '#2b2226', l: '#cfe6ee', t: '#d99fa3', n: '#3a3550', w: '#faf7f2' }
 
 const BODY = [
-  '...hh..hh...', '..hhhhhhhh..', '..hhhhhhhh..', '..hhssssss..', '..hhssesse..', '..hhssssss..',
-  '...hsssss...', '....tttt....', '...tttttt...', '..stttttts..', '..s.tttt.s..', '....pppp....',
+  '....ffffff....',
+  '..ffffffffff..',
+  '..fgggffgggf..',
+  '.ffglgggglgff.',
+  '.ffgggffgggff.',
+  '.ffdssssssdff.',
+  '.ffdsessesdff.',
+  '.ffdssssssdff.',
+  '.fffdsmmsdfff.',
+  '..fffddddfff..',
+  '..ffffffffff..',
+  '..tdffffffdt..',
+  '.stttfffftttS.',
+  '.s.tttfftt.ts.',
+  '.s.tttttttt.s.',
+  '...tttttttt...',
 ]
 const LEGS = {
-  idle: ['....p..p....', '....p..p....', '....w..w....'],
-  a: ['...pp..p....', '..pp....p...', '..w.....ww..'],
-  b: ['.....pp.....', '.....pp.....', '.....ww.....'],
+  idle: ['....nn..nn....', '....nn..nn....', '....ww..ww....'],
+  a: ['...nnn..nn....', '..nn.....nn...', '..ww......ww..'],
+  b: ['......nnn.....', '......nnn.....', '......www.....'],
 }
 
 export function drawHero(ctx, x, ground, { frame, facing }) {
@@ -21,7 +35,7 @@ export function drawHero(ctx, x, ground, { frame, facing }) {
   ctx.translate(Math.round(x), Math.round(ground - rows.length * s))
   if (facing < 0) ctx.scale(-1, 1)
   rows.forEach((row, j) => [...row].forEach((c, i) => {
-    if (c !== '.') { ctx.fillStyle = HERO[c]; ctx.fillRect((i - 6) * s, j * s, s, s) }
+    if (c !== '.') { ctx.fillStyle = HERO[c.toLowerCase()]; ctx.fillRect((i - 7) * s, j * s, s, s) }
   }))
   ctx.restore()
 }

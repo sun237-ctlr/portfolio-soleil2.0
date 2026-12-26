@@ -8,8 +8,8 @@ export const profile = {
   location: 'Douala, Cameroun',
   formspree: 'https://formspree.io/f/xgogydzp',
   // Mettez le fichier dans public/ puis indiquez son chemin. Tant que c'est null, rien de cassé ne s'affiche.
-  photo: null, // ex. '/photo.jpg'
-  cv: null, // ex. '/cv-nadia-soleil.pdf'
+  photo: '/photo.jpg', // ex. '/photo.jpg'
+  cv: '/cv-nadia-soleil.pdf', // ex. '/cv-nadia-soleil.pdf'
 }
 
 // code / demo : collez l'adresse du dépôt ou du site. Tant que c'est null, le bouton est masqué.
@@ -107,13 +107,19 @@ export const skills = [
 export const timeline = [
   { year: '2023 – 2024', title: { fr: 'Baccalauréat C', en: 'Baccalauréat C (science track)' }, text: { fr: 'Mathématiques et sciences physiques.', en: 'Mathematics and physical sciences.' } },
   { year: '2024', title: { fr: 'Début du DUT en Génie Informatique', en: 'Started a DUT in Computer Engineering' }, text: { fr: 'IUT de Douala.', en: 'University Institute of Technology (IUT), Douala.' } },
-  { year: { fr: 'Janv. – avr. 2026', en: 'Jan – Apr 2026' }, title: { fr: 'Développeuse backend, DIGIPLUS Consulting', en: 'Backend engineer, DIGIPLUS Consulting' }, text: { fr: 'Stage : développement de TaskFlow Pro, mis en production.', en: 'Internship: built TaskFlow Pro and shipped it to production.' } },
+  { year: { fr: 'Janv. – juin 2026', en: 'Jan – Jun 2026' }, title: { fr: 'Stagiaire développeuse full-stack, DIGIPLUS Consulting', en: 'Full-stack developer intern, DIGIPLUS Consulting' }, text: { fr: 'Composants web dynamiques pour la transformation digitale des clients, en équipe agile.', en: 'Dynamic web components for clients’ digital transformation, in an agile team.' } },
   { year: '2026', title: { fr: 'DUT obtenu', en: 'DUT awarded' }, text: { fr: 'Projet de fin d’études : e-Mairie Douala, avec authentification et IA.', en: 'Final project: e-Mairie Douala, with authentication and AI.' } },
 ]
 
-// La section reste masquée tant que la liste est vide.
-// Exemple : { title: 'Nom', issuer: 'Organisme', year: '2026', url: 'https://...' }
-export const certifications = []
+// La section reste masquée si la liste est vide. Ajoutez url: 'https://...' pour rendre une ligne cliquable.
+const cisco = 'Cisco Networking Academy'
+export const certifications = [
+  { title: { fr: 'Cybercriminalité', en: 'Cybercrime' }, issuer: 'UNODC e-learning', year: '2026' },
+  { title: 'Python Essentials 2', issuer: cisco, year: '2026' },
+  { title: 'Python Essentials 1', issuer: cisco, year: '2026' },
+  { title: { fr: 'Créer de la valeur métier avec l’IA (badge)', en: 'Creating business value with AI (badge)' }, issuer: 'Microsoft Learn', year: '2026' },
+  { title: 'HTML Essentials', issuer: cisco, year: '2026' },
+]
 
 export const ui = {
   fr: {
@@ -123,7 +129,7 @@ export const ui = {
     headline: ['Des expériences numériques ', 'élégantes', ', du code à l’IA.'],
     intro: 'Diplômée en Génie Informatique de l’IUT de Douala, je conçois des applications web complètes avec React, Node.js, Python et PostgreSQL.',
     see: 'Voir les projets', write: 'Me contacter', cv: 'Télécharger mon CV',
-    facts: [['Diplôme', 'DUT Génie Informatique, IUT de Douala (2026)'], ['Expérience', 'Backend chez DIGIPLUS Consulting (janv. – avr. 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Basée à', 'Douala, Cameroun']],
+    facts: [['Diplôme', 'DUT Génie Informatique, IUT de Douala (2026)'], ['Expérience', 'Full-stack chez DIGIPLUS Consulting (janv. – juin 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Basée à', 'Douala, Cameroun']],
     workTitle: 'Projets', workLead: 'Quatre réalisations, avec leur architecture.',
     archi: 'Architecture', code: 'Code', demo: 'Voir en ligne',
     skillsTitle: 'Compétences', skillsLead: 'Les outils avec lesquels je construis, de l’interface au déploiement.',
@@ -154,7 +160,7 @@ export const ui = {
     headline: ['Building ', 'elegant', ' digital experiences with code, design and AI.'],
     intro: 'Computer Engineering graduate from IUT Douala. I build complete web applications with React, Node.js, Python and PostgreSQL.',
     see: 'View projects', write: 'Get in touch', cv: 'Download my résumé',
-    facts: [['Degree', 'DUT in Computer Engineering, IUT Douala (2026)'], ['Experience', 'Backend at DIGIPLUS Consulting (Jan – Apr 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Based in', 'Douala, Cameroon']],
+    facts: [['Degree', 'DUT in Computer Engineering, IUT Douala (2026)'], ['Experience', 'Full-stack at DIGIPLUS Consulting (Jan – Jun 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Based in', 'Douala, Cameroon']],
     workTitle: 'Selected work', workLead: 'Four projects, each with its architecture.',
     archi: 'Architecture', code: 'Code', demo: 'Live site',
     skillsTitle: 'Skills', skillsLead: 'The tools I build with, from interface to deployment.',

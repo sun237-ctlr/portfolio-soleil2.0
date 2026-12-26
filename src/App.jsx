@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Award, Check, Cloud, Code2, Copy, Database, Download, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, X } from 'lucide-react'
 import Game from './game/Game.jsx'
 import { certifications, profile, projects, skills, timeline, ui } from './content'
 
@@ -236,7 +236,7 @@ export default function App({ lang = 'fr' }) {
               <dl className="facts">
                 {t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
               </dl>
-              {profile.cv && <a className="btn" href={profile.cv} download>{t.cv}</a>}
+              {profile.cv && <a className="btn" href={profile.cv} download><Download size={17} /> {t.cv}</a>}
               <blockquote>{t.quote}</blockquote>
             </div>
             <div data-reveal>
@@ -257,13 +257,15 @@ export default function App({ lang = 'fr' }) {
         {certifications.length > 0 && (
           <section id="certs" className="wrap">
             <div className="head"><h2>{t.certsTitle}</h2></div>
-            <div className="skills">
+            <ul className="certs">
               {certifications.map((c) => (
-                <a className="skill" key={c.title} href={c.url} target="_blank" rel="noreferrer">
-                  <h3>{c.title}</h3><p>{c.issuer} · {c.year}</p>
-                </a>
+                <li key={tr(c.title)}>
+                  <Award size={20} strokeWidth={1.6} aria-hidden="true" />
+                  {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{tr(c.title)}</a> : <span>{tr(c.title)}</span>}
+                  <small>{c.issuer} · {c.year}</small>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
