@@ -5,6 +5,7 @@ import { STEP } from './draw'
 import { drawFloor, drawWorlds, lightWorlds } from './worlds'
 import { drawBanner, drawDoor, drawMail, lightDoor } from './react'
 import Inside from './Inside'
+import { drawWalkers } from './walkers'
 import { drawForeground, drawLamps, drawMountain, drawSky, fireflies, glow, headlight, lampLight, nightAt, shade } from './light'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene, lightScene } from './sprites'
@@ -76,6 +77,7 @@ export default function Game({ lang }) {
     const unlocked = new Set()
     let banner = null
     let talk = -1, since = 0, wasAir = false
+    let held = 0, running = 0, land = 0, idle = 0, party = 0, allDone = false
     // téléphone : l'écran du jeu est en haut, les textes et les boutons en dessous
     const small = matchMedia('(max-width: 700px)')
     const floor = () => h - (small.matches ? 24 : 40)
@@ -106,12 +108,18 @@ export default function Game({ lang }) {
       audio.current?.resume()
       tick += calm ? 0 : dt
       const ctl = input.current
-      if (ctl.dir) window.scrollBy({ top: ctl.dir * 2.4 * PX * dt, behavior: 'instant' })
+      // en maintenant la direction, la marche devient course
+      held = ctl.dir ? held + dt : 0
+      if (ctl.dir) window.scrollBy({ top: ctl.dir * (held > 45 ? 4.4 : 2.4) * PX * dt, behavior: 'instant' })
       const progress = Math.min(1, Math.max(0, (68 - el.getBoundingClientRect().top) / range()))
       const pos = progress * end
       const moved = pos - prev
       prev = pos
       if (Math.abs(moved) > 0.05) { facing = Math.sign(moved); walking = 8 } else walking = Math.max(0, walking - dt)
+      // course : longue pression, ou défilement rapide (pas un saut direct sur la mini-carte)
+      if (Math.abs(moved) / (dt || 1) > 3.4 && Math.abs(moved) < 60) running = 14
+      else running = Math.max(0, running - dt)
+      idle = walking > 0 || y > 0 ? 0 : idle + dt
 
       if (ctl.jump && y === 0) { vy = 6.2; audio.current?.play('jump'); if (!calm) burst(bits, 'dust', pos, floor() - 3) }
       ctl.jump = false
@@ -122,7 +130,9 @@ export default function Game({ lang }) {
       const ground = floor()
       const me = w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)
       const cam = pos - me
-      if (wasAir && y === 0 && !calm) burst(bits, 'dust', pos, ground - 3)
+      if (wasAir && y === 0 && !calm) { burst(bits, 'dust', pos, ground - 3); land = 9 }
+      land = Math.max(0, land - dt)
+      if (running && y === 0 && !calm && Math.floor(tick / 9) !== Math.floor((tick - dt) / 9)) burst(bits, 'dust', pos - facing * 12, ground - 2)
       wasAir = y > 0
       const night = nightAt(progress)
       drawSky(ctx, w, h, ground, progress, tick)
@@ -155,7 +165,11 @@ export default function Game({ lang }) {
       }
       drawLamps(sctx, w, ground, cam)
       drawFloor(sctx, w, h, ground, cam)
-      drawPeople(sctx, w, ground, cam, tick)
+      // à l'arrivée, Soleil et l'habitant se saluent
+      const stop = Math.round(pos / STEP)
+      const greeting = !calm && idle > 8 && idle < 100 && Math.abs(pos - stop * STEP) < 55
+      drawWalkers(sctx, w, ground, cam, tick)
+      drawPeople(sctx, w, ground, cam, tick, greeting ? stop : -1)
       const lights = drawTraffic(sctx, w, ground, cam, tick)
       shade(sctx, w, h, progress)
       ctx.drawImage(street, 0, 0)
@@ -185,8 +199,14 @@ export default function Game({ lang }) {
       }
 
       const shadow = Math.max(4, 11 - Math.round(y / 8))
+      // victoire : tous les outils ramassés, ou arrivée au bout du chemin
+      if (!allDone && taken.size === ITEMS.length) { allDone = true; party = 220; audio.current?.play('win') }
+      party = Math.max(0, party - dt)
+      const cheer = !calm && (party > 0 || (idle > 110 && pos > end - 40))
+      const hop = cheer && y === 0 ? Math.abs(Math.sin(tick / 9)) * 5 : 0
       if (night) glow(ctx, me, ground - y - 24, 26, 32, '255,200,150', 0.22 * night)
-      drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
+      if (greeting || cheer) facing = 1
+      drawHero(ctx, me, ground, { walking: walking > 0, running: running > 0, pos, air: y > 0, rise: vy > 0, land, greet: greeting, cheer, tick, facing, shadow })(y + hop)
       drawParticles(ctx, bits, cam, dt)
       drawForeground(ctx, w, h, ground, cam, tick, me + 30)
       if (banner) { drawBanner(ctx, me, ground, t.unlocked, banner.age); banner.age += dt }

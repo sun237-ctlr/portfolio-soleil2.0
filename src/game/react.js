@@ -26,7 +26,7 @@ export function lightDoor(ctx, name, x, ground, open, tick) {
   glow(ctx, cx, ground + 3, 46, 9, '255,200,120', 0.6 * open)
   // flèche qui invite à entrer
   if (name === 'mail' || open < 0.9) return
-  const top = ground - (door ? 180 - door[1] : name === 'servers' ? 46 : 58) - 12 + Math.round(Math.sin(tick / 9) * 2)
+  const top = ground - (door ? 180 - door[1] - 7 : name === 'servers' ? 46 : 58) + Math.round(Math.sin(tick / 9) * 2)
   for (let i = 0; i < 5; i++) { ctx.fillStyle = INK; ctx.fillRect(cx - 6 + i, top + 4 - i - 1, 12 - i * 2, 3) }
   for (let i = 0; i < 4; i++) { ctx.fillStyle = '#ffd9a0'; ctx.fillRect(cx - 4 + i, top + 3 - i, 8 - i * 2, 1) }
 }
