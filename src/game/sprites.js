@@ -1,5 +1,6 @@
 // Pixel art dessiné par le code. Chaque image est préparée une fois, contournée, puis réutilisée.
 import { drawText, textWidth } from './font'
+import { paintHero } from './hero'
 import { glow } from './light'
 
 const OUT = '#24151c'
@@ -27,59 +28,10 @@ export function sprite(key, w, h, paint) {
 // lignes horizontales : [début, fin] pour chaque ligne à partir de y
 const rows = (r, color, y, list) => list.forEach(([a, b], i) => r(color, a, y + i, b - a + 1, 1))
 
-/* ───────── Personnage (32 × 46) ───────── */
-const C = {
-  scarf: '#efc6c0', scarfL: '#fbe0da', scarfD: '#c9928f', scarfDD: '#a87076',
-  skin: '#94603f', skinL: '#ab744f', skinD: '#76482f', lip: '#8a4448', eye: '#1d100c', white: '#fdf8f2',
-  top: '#e0a6aa', topL: '#f0c2c2', topD: '#bd7f88', pants: '#453d5e', pantsD: '#332c47', shoe: '#f4ece2', sole: '#8f5656', frame: '#2b2028', lens: '#cfe9f2', gold: '#e8c372',
-}
-
-const RUN = [[[-7, 1], [7, 0]], [[-5, 4], [4, 1]], [[0, 6], [0, 0]], [[7, 0], [-7, 1]], [[4, 1], [-5, 4]], [[0, 0], [0, 6]]]
-
+/* ───────── Personnage (voir hero.js) ───────── */
 // jambes : [jambe arrière, jambe avant] = [décalage horizontal du pied, hauteur levée]
 const WALK = [[[-4, 0], [4, 0]], [[-2, 2], [2, 0]], [[0, 3], [0, 0]], [[4, 0], [-4, 0]], [[2, 0], [-2, 2]], [[0, 0], [0, 3]]]
-
-function leg(r, hip, [dx, lift], color) {
-  const length = 9 - lift
-  for (let i = 0; i < length; i++) r(color, hip + Math.round((dx * i) / 8), 34 + i, 4, 1)
-  r(C.shoe, hip + dx, 34 + length, 5, 2)
-  r(C.sole, hip + dx, 36 + length, 5, 1)
-}
-
-function paintHero(r, { legs, bob, arm, flap, blink, run, back, front, smile }) {
-  leg(r, 11, legs[0], C.pantsD)
-  leg(r, 16, legs[1], C.pants)
-  const y = bob
-  // pan du foulard qui flotte derrière
-  if (run) rows(r, C.scarfD, 17 + y - flap, [[3, 10], [1, 11], [0, 11], [2, 11], [1, 8], [3, 6]]) // le foulard file au vent
-  else rows(r, C.scarfD, 19 + y, [[8, 11], [8, 11], [8, 11], [8, 11], [8, 11], [7, 11], [7, 11], [7 - flap, 10], [7 - flap, 10], [7 - flap, 9 - flap], [7 - flap, 8 - flap]])
-  // bras arrière
-  if (back === 'up') { for (let i = 0; i < 8; i++) r(C.topD, 9 - Math.round(i * 0.8), 25 + y - i, 3, 2); r(C.skinD, 2, 15 + y, 3, 3) }
-  else { r(C.topD, 9 - arm, 23 + y, 3, 8); r(C.skinD, 9 - arm, 31 + y, 3, 2) }
-  // tunique
-  rows(r, C.top, 22 + y, [[11, 21], [10, 22], [10, 22], [11, 21], [11, 21], [11, 21], [11, 22], [10, 22], [10, 23], [9, 23], [9, 23], [9, 23]])
-  r(C.topD, 11, 25 + y, 2, 9); r(C.topL, 20, 25 + y, 1, 7); r(C.topD, 9, 33 + y, 15, 1)
-  // foulard
-  rows(r, C.scarf, 2 + y, [[12, 20], [10, 22], [9, 23], [8, 24], [7, 24], [7, 25], [7, 25], [7, 25], [7, 25], [7, 25], [7, 25], [7, 25], [7, 25], [7, 25], [8, 24], [8, 24], [8, 24], [9, 24], [9, 23], [10, 23], [10, 22], [12, 22], [14, 21], [16, 20]])
-  r(C.scarfL, 13, 3 + y, 7, 1); r(C.scarfL, 10, 5 + y, 3, 2); r(C.scarfD, 7, 10 + y, 2, 7); r(C.scarfD, 10, 20 + y, 9, 1); r(C.scarfDD, 14, 23 + y, 6, 1)
-  // visage
-  rows(r, C.skin, 9 + y, [[14, 21], [13, 22], [12, 23], [12, 23], [12, 23], [12, 23], [12, 23], [13, 22], [14, 21], [15, 20]])
-  r(C.skinD, 12, 11 + y, 1, 6); r(C.skinL, 17, 10 + y, 4, 1); r(C.skinL, 21, 15 + y, 2, 1)
-  r(C.eye, 15, 12 + y, 3, 1); r(C.eye, 20, 12 + y, 2, 1)
-  if (blink) { r(C.eye, 15, 14 + y, 2, 1); r(C.eye, 20, 14 + y, 2, 1) } else {
-    r(C.white, 15, 13 + y, 2, 2); r(C.eye, 16, 13 + y, 1, 2); r(C.white, 20, 13 + y, 2, 2); r(C.eye, 21, 13 + y, 1, 2)
-  }
-  r(C.skinD, 19, 15 + y, 1, 2)
-  if (smile) { r(C.lip, 16, 16 + y, 1, 1); r(C.lip, 21, 16 + y, 1, 1); r(C.lip, 17, 17 + y, 4, 2); r(C.white, 17, 17 + y, 4, 1) } else r(C.lip, 17, 17 + y, 4, 1)
-  // lunettes relevées sur le foulard
-  for (const x of [12, 19]) { r(C.frame, x, 4 + y, 5, 4); r(C.lens, x + 1, 5 + y, 3, 2); r(C.white, x + 1, 5 + y, 1, 1) }
-  r(C.frame, 17, 5 + y, 2, 1); r(C.frame, 9, 6 + y, 3, 1)
-  // collier et bras avant
-  r(C.gold, 18, 27 + y, 1, 2); r(C.frame, 17, 29 + y, 3, 2)
-  if (front === 'up') { for (let i = 0; i < 9; i++) r(C.topL, 21 + Math.round(i * 0.75), 26 + y - i, 3, 2); r(C.skin, 27, 14 + y, 3, 4) }
-  else if (front === 'wave') { for (let i = 0; i < 6; i++) r(C.topL, 21 + i, 25 + y - Math.round(i / 3), 3, 3); r(C.topL, 26, 18 + y, 3, 6); r(C.skin, 26 + flap, 13 + y, 4, 5) }
-  else { r(C.topL, 20 + arm, 24 + y, 3, 7); r(C.topD, 20 + arm, 30 + y, 3, 1); r(C.skin, 20 + arm, 31 + y, 3, 3) }
-}
+const RUN = [[[-7, 1], [7, 0]], [[-5, 4], [4, 1]], [[0, 6], [0, 0]], [[7, 0], [-7, 1]], [[4, 1], [-5, 4]], [[0, 0], [0, 6]]]
 
 export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, land, greet, cheer, tick, facing, shadow }) {
   let key, pose
@@ -103,7 +55,7 @@ export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, lan
     const blink = tick % 190 > 182
     key = `idle${breath}${blink}`; pose = { legs: [[-1, 0], [1, 0]], bob: breath, arm: 0, flap: 0, blink }
   }
-  const img = sprite(`hero-${key}`, 32, 47, (r) => paintHero(r, pose))
+  const img = sprite(`hero-${key}`, 64, 96, (r) => paintHero(r, pose))
   ctx.fillStyle = 'rgba(20,10,20,.3)'
   ctx.fillRect(Math.round(x) - shadow, Math.round(ground) - 1, shadow * 2, 3)
   // étirement pendant l'impulsion, écrasement à l'atterrissage
@@ -112,7 +64,7 @@ export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, lan
     ctx.save()
     ctx.translate(Math.round(x), Math.round(ground - lift) + 1)
     ctx.scale((facing < 0 ? -1 : 1) * sx, sy)
-    ctx.drawImage(img, -16, -47)
+    ctx.drawImage(img, -16, -47, 32, 48)
     ctx.restore()
   }
 }

@@ -53,8 +53,8 @@ export default function Inside({ station, index, lang, onClose }) {
       </div>
       <div className="inside-body">
         <figure>
-          {p?.shot ? <img src={p.shot} alt={station.title} /> : <canvas ref={canvas} width={ROOM_W} height={ROOM_H} aria-hidden="true" />}
-          {p?.shot ? <canvas ref={canvas} width={ROOM_W} height={ROOM_H} hidden /> : p && <figcaption>{t.illustration}</figcaption>}
+          {p?.shot ? <img src={p.shot} alt={station.title} /> : <canvas ref={canvas} width={ROOM_W * 2} height={ROOM_H * 2} aria-hidden="true" />}
+          {p?.shot ? <canvas ref={canvas} width={ROOM_W * 2} height={ROOM_H * 2} hidden /> : p && <figcaption>{t.illustration}</figcaption>}
         </figure>
         <div>
           <h2>{station.title}</h2>

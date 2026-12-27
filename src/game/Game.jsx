@@ -15,6 +15,7 @@ import { drawText, textWidth } from './font'
 import { createAudio } from './audio'
 import './game.css'
 
+const HD = 2
 const PX = 3 // pixels de défilement pour un pixel du jeu
 const SCENE = ['townhall', 'board', 'arcade', 'servers']
 
@@ -89,11 +90,15 @@ export default function Game({ lang }) {
       const scale = small.matches
         ? Math.min(2, Math.max(1, Math.round((r.height / 225) * dpr) / dpr))
         : Math.max(2, Math.floor(r.height / 260))
-      w = cv.width = Math.ceil(r.width / scale)
-      h = cv.height = Math.ceil(r.height / scale)
+      w = Math.ceil(r.width / scale)
+      h = Math.ceil(r.height / scale)
+      // deux points de toile par pixel du décor : Soleil est dessinée plus finement
+      cv.width = w * HD
+      cv.height = h * HD
+      ctx.setTransform(HD, 0, 0, HD, 0, 0)
+      ctx.imageSmoothingEnabled = false
       street.width = w
       street.height = h
-      ctx.imageSmoothingEnabled = false
       sctx.imageSmoothingEnabled = false
     }
     const range = () => el.offsetHeight - cv.closest('.stage').offsetHeight
@@ -172,7 +177,7 @@ export default function Game({ lang }) {
       drawPeople(sctx, w, ground, cam, tick, greeting ? stop : -1)
       const lights = drawTraffic(sctx, w, ground, cam, tick)
       shade(sctx, w, h, progress)
-      ctx.drawImage(street, 0, 0)
+      ctx.drawImage(street, 0, 0, w, h)
 
       // tout ce qui éclaire
       lightWorlds(ctx, w, ground, cam, night, tick)

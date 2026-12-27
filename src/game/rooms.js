@@ -8,6 +8,8 @@ export const ROOM_H = 110
 const INK = '#24151c'
 
 export function drawRoom(ctx, room, npc, tick) {
+  ctx.setTransform(2, 0, 0, 2, 0, 0)
+  ctx.imageSmoothingEnabled = false
   const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
   const text = (s, x, y, c) => drawText(ctx, s, x, y, c)
   const [wall, stripe, floor, joint] = {
