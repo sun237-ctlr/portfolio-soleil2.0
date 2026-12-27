@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, Play, Volume2, VolumeX } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
-import { STEP, drawGround } from './draw'
+import { STEP } from './draw'
+import { drawFloor, drawWorlds, lightWorlds } from './worlds'
 import { drawForeground, drawLamps, drawMountain, drawSky, fireflies, glow, headlight, lampLight, nightAt, shade } from './light'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene, lightScene } from './sprites'
@@ -119,7 +120,8 @@ export default function Game({ lang }) {
       drawWouri(ctx, w, h, ground, cam, tick, progress)
 
       sctx.clearRect(0, 0, w, h)
-      drawBank(sctx, w, ground, cam)
+      drawBank(sctx, w, ground, cam, 8 * STEP - 104 - cam)
+      drawWorlds(sctx, w, ground, cam, tick)
       drawStreet(sctx, w, ground, cam)
       const seen = []
       for (let i = 0; i < list.length; i++) {
@@ -127,13 +129,14 @@ export default function Game({ lang }) {
         if (x > -100 && x < w + 100) { drawScene(sctx, list[i].scene, x, ground, tick, progress > 0.55); seen.push([list[i].scene, x]) }
       }
       drawLamps(sctx, w, ground, cam)
-      drawGround(sctx, w, h, ground, cam)
+      drawFloor(sctx, w, h, ground, cam)
       drawPeople(sctx, w, ground, cam, tick)
       const lights = drawTraffic(sctx, w, ground, cam, tick)
       shade(sctx, w, h, progress)
       ctx.drawImage(street, 0, 0)
 
       // tout ce qui éclaire
+      lightWorlds(ctx, w, ground, cam, night, tick)
       for (const [scene, x] of seen) lightScene(ctx, scene, x, ground, night, tick)
       lampLight(ctx, w, ground, cam, night)
       for (const [x, y, dir] of lights) headlight(ctx, x, y, dir, ground, night)

@@ -98,10 +98,11 @@ export function drawWouri(ctx, w, h, ground, cam, tick, p) {
 }
 
 // berge végétale, sans rayures : blocs jointifs
-export function drawBank(ctx, w, ground, cam) {
+// pas de berge à partir de `stop` : le quai s'ouvre sur le fleuve
+export function drawBank(ctx, w, ground, cam, stop = w) {
   const off = wrap(cam * 0.55, 6)
   const first = Math.floor((cam * 0.55) / 6)
-  for (let i = -1; i * 6 - off < w + 6; i++) {
+  for (let i = -1; i * 6 - off < Math.min(w + 6, stop); i++) {
     const k = i + first
     const tall = 14 + Math.round(Math.sin(k / 4) * 4 + Math.sin(k / 1.7) * 3)
     box(ctx, '#4f6248', i * 6 - off, ground - tall, 6, tall)
@@ -126,17 +127,6 @@ const palm = () => sprite('palm', 72, 110, (r) => {
   r('#6b4a32', 33, 33, 5, 5); r('#6b4a32', 39, 34, 5, 5)
 })
 
-const stall = (kind) => sprite(`stall${kind}`, 58, 62, (r) => {
-  const c = ['#c4646a', '#e8c372', '#7f9c62'][kind]
-  r('#8a6248', 28, 16, 2, 30)
-  for (let k = 0; k < 5; k++) r(k % 2 ? '#fdf1e4' : c, 29 - (k * 5 + 4), 6 + k * 3, (k * 5 + 4) * 2, 3)
-  for (let i = 0; i < 10; i++) r(i % 2 ? '#fdf1e4' : c, 1 + i * 5.6, 21, 6, 4)
-  r('#94603f', 40, 34, 8, 8); r('#e0a6aa', 39, 30, 10, 4); r('#7f9c62', 38, 42, 12, 8)
-  r('#a67c5b', 6, 46, 46, 5); r('#6b4a32', 9, 51, 4, 10); r('#6b4a32', 45, 51, 4, 10)
-  const fruit = [['#e8c372', '#d98a45', '#c4646a'], ['#e8d26a', '#e8d26a', '#7f9c62'], ['#c4646a', '#7f9c62', '#d98a45']][kind]
-  for (let i = 0; i < 7; i++) { r(fruit[i % 3], 9 + i * 6, 41, 5, 5); r(fruit[(i + 1) % 3], 12 + i * 5, 37, 4, 4) }
-})
-
 const wheel = (r, x, y) => { r('#1b141c', x + 2, y, 5, 9); r('#1b141c', x, y + 2, 9, 5); r('#9a8a94', x + 3, y + 3, 3, 3) }
 
 const moto = () => sprite('moto', 46, 44, (r) => {
@@ -152,13 +142,11 @@ const taxi = () => sprite('taxi', 76, 36, (r) => {
   wheel(r, 12, 25); wheel(r, 54, 25)
 })
 
-// palmiers et étals entre les bâtiments, au niveau de la rue
+// quelques palmiers entre deux mondes
 export function drawStreet(ctx, w, ground, cam) {
-  for (let i = -1; i < 10; i++) {
-    const p = i * STEP + 158 - cam
+  for (const i of [4, 7]) {
+    const p = i * STEP + 196 - cam
     if (p > -80 && p < w + 80) ctx.drawImage(palm(), Math.round(p) - 36, ground - 109)
-    const s = i * STEP + 218 - cam
-    if (i >= 0 && i < 8 && s > -60 && s < w + 60) ctx.drawImage(stall(i % 3), Math.round(s) - 29, ground - 61)
   }
 }
 
