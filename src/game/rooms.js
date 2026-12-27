@@ -81,6 +81,6 @@ export function drawRoom(ctx, room, npc, tick) {
   // bureaux au premier plan, hôte et Soleil
   box(INK, 70, 80, 60, 3); box('#a67c5b', 71, 83, 58, 4); box('#6b4a32', 76, 87, 4, 14); box('#6b4a32', 120, 87, 4, 14)
   box(INK, 90, 72, 20, 9); box('#9aa3b8', 91, 73, 18, 6)
-  ctx.drawImage(person(npc), 150, 60 + (Math.floor(tick / 30) % 2))
+  ctx.drawImage(person(npc), 150, 60 + (Math.floor(tick / 30) % 2), 24, 44)
   drawHero(ctx, 40, 104, { walking: false, pos: 0, air: false, tick, facing: 1, shadow: 11 })(0)
 }

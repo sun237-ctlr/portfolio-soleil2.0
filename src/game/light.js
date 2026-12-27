@@ -116,6 +116,8 @@ export function drawMountain(ctx, w, ground, cam, p) {
   }
 }
 
+export const shadeAt = (p) => at(SHADE, p)
+
 export function shade(ctx, w, h, p) {
   ctx.globalCompositeOperation = 'source-atop'
   ctx.fillStyle = at(SHADE, p)

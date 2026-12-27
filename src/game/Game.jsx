@@ -140,6 +140,9 @@ export default function Game({ lang }) {
       if (running && y === 0 && !calm && Math.floor(tick / 9) !== Math.floor((tick - dt) / 9)) burst(bits, 'dust', pos - facing * 12, ground - 2)
       wasAir = y > 0
       const night = nightAt(progress)
+      // à l'arrivée, Soleil et l'habitant se saluent
+      const stop = Math.round(pos / STEP)
+      const greeting = !calm && idle > 8 && idle < 100 && Math.abs(pos - stop * STEP) < 55
       drawSky(ctx, w, h, ground, progress, tick)
       drawClouds(ctx, w, h, cam, tick, progress)
       drawBirds(ctx, w, h, tick, night > 0.5)
@@ -170,11 +173,6 @@ export default function Game({ lang }) {
       }
       drawLamps(sctx, w, ground, cam)
       drawFloor(sctx, w, h, ground, cam)
-      // à l'arrivée, Soleil et l'habitant se saluent
-      const stop = Math.round(pos / STEP)
-      const greeting = !calm && idle > 8 && idle < 100 && Math.abs(pos - stop * STEP) < 55
-      drawWalkers(sctx, w, ground, cam, tick)
-      drawPeople(sctx, w, ground, cam, tick, greeting ? stop : -1)
       const lights = drawTraffic(sctx, w, ground, cam, tick)
       shade(sctx, w, h, progress)
       ctx.drawImage(street, 0, 0, w, h)
@@ -189,6 +187,9 @@ export default function Game({ lang }) {
       }
       lampLight(ctx, w, ground, cam, night)
       for (const [x, y, dir] of lights) headlight(ctx, x, y, dir, ground, night)
+      // les personnages passent sur la toile fine, devant la rue
+      drawWalkers(ctx, w, ground, cam, tick, progress)
+      drawPeople(ctx, w, ground, cam, tick, greeting ? stop : -1, progress)
       fireflies(ctx, w, ground, cam, tick, night)
 
       for (const it of ITEMS) {

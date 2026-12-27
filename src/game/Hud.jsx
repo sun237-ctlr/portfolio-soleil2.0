@@ -27,10 +27,10 @@ function Portrait({ i }) {
   const ref = useRef(null)
   useEffect(() => {
     const ctx = ref.current.getContext('2d')
-    ctx.clearRect(0, 0, 18, 18)
-    ctx.drawImage(person(i), 3, 0, 18, 18, 0, 0, 18, 18)
+    ctx.clearRect(0, 0, 36, 36)
+    ctx.drawImage(person(i), 6, 2, 36, 36, 0, 0, 36, 36)
   }, [i])
-  return <canvas ref={ref} width="18" height="18" />
+  return <canvas ref={ref} width="36" height="36" />
 }
 
 // la réplique s'écrit lettre par lettre (les lecteurs d'écran ont le texte complet à part)

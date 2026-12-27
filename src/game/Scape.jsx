@@ -44,7 +44,7 @@ export function Horizon() {
       ctx.fillStyle = '#9caf88'; ctx.fillRect(0, ground, w, 4)
       ctx.fillStyle = '#4b2f33'; ctx.fillRect(0, ground + 4, w, h - ground - 4)
       drawHero(ctx, Math.round(w * 0.3), ground, { ...still, greet: true })(0)
-      ctx.drawImage(person(8), Math.round(w * 0.3) + 24, ground - 44)
+      ctx.drawImage(person(8), Math.round(w * 0.3) + 24, ground - 44, 24, 44)
     }
     const ro = new ResizeObserver(draw)
     ro.observe(cv)
