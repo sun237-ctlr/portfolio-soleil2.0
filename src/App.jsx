@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Award, Check, Cloud, Code2, Copy, Database, Download, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Download, Gamepad2, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, Trophy, X } from 'lucide-react'
 import Game from './game/Game.jsx'
+import { Face, Horizon, Vignette } from './game/Scape.jsx'
+import { playStage } from './game/stage'
 import { certifications, profile, projects, skills, timeline, ui } from './content'
 
+// même ordre que les projets ; les étapes du jeu correspondantes commencent à la 4e
+const SCENES = ['townhall', 'board', 'arcade', 'servers']
 const ICONS = { code: Code2, server: Server, database: Database, cloud: Cloud, spark: Sparkles }
 
 // lucide-react ne fournit plus les logos de marques : l'icône GitHub est dessinée ici.
@@ -192,7 +196,10 @@ export default function App({ lang = 'fr' }) {
           <div className="head" data-reveal><h2>{t.workTitle}</h2><p>{t.workLead}</p></div>
           {projects.map((p, i) => (
             <article id={`p-${p.id}`} className="project" key={p.id} data-reveal>
-              <div className="visual"><Diagram project={{ ...p, side: tr(p.side) }} label={t.archi} /></div>
+              <div className="visual">
+                <Vignette scene={SCENES[i]} />
+                <Diagram project={{ ...p, side: tr(p.side) }} label={t.archi} />
+              </div>
               <div className="body">
                 <p className="eyebrow">{String(i + 1).padStart(2, '0')} · {tr(p.kind)}</p>
                 <h3>{p.title}</h3>
@@ -200,12 +207,11 @@ export default function App({ lang = 'fr' }) {
                 <p>{tr(p.summary)}</p>
                 <ul className="ticks">{tr(p.highlights).map((h) => <li key={h}><Check size={16} aria-hidden="true" />{h}</li>)}</ul>
                 <ul className="tags">{p.tech.map((x) => <li key={x}>{x}</li>)}</ul>
-                {(p.code || p.demo) && (
-                  <div className="actions">
-                    {p.demo && <a className="btn btn-solid" href={p.demo} target="_blank" rel="noreferrer">{t.demo} <ArrowUpRight size={17} /></a>}
-                    {p.code && <a className="btn" href={p.code} target="_blank" rel="noreferrer"><Github /> {t.code}</a>}
-                  </div>
-                )}
+                <div className="actions">
+                  {p.demo && <a className="btn btn-solid" href={p.demo} target="_blank" rel="noreferrer">{t.demo} <ArrowUpRight size={17} /></a>}
+                  {p.code && <a className="btn" href={p.code} target="_blank" rel="noreferrer"><Github /> {t.code}</a>}
+                  {ready && <button className="btn" onClick={() => playStage(4 + i)}><Gamepad2 size={18} aria-hidden="true" /> {t.replay}</button>}
+                </div>
               </div>
             </article>
           ))}
@@ -237,7 +243,7 @@ export default function App({ lang = 'fr' }) {
                 {t.facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
               </dl>
               {profile.cv && <a className="btn" href={profile.cv} download><Download size={17} /> {t.cv}</a>}
-              <blockquote>{t.quote}</blockquote>
+              <blockquote><Face />{t.quote}</blockquote>
             </div>
             <div data-reveal>
               <h3 className="sub">{t.path}</h3>
@@ -260,7 +266,7 @@ export default function App({ lang = 'fr' }) {
             <ul className="certs">
               {certifications.map((c) => (
                 <li key={tr(c.title)}>
-                  <Award size={20} strokeWidth={1.6} aria-hidden="true" />
+                  <Trophy size={20} strokeWidth={1.6} aria-hidden="true" />
                   {c.url ? <a href={c.url} target="_blank" rel="noreferrer">{tr(c.title)}</a> : <span>{tr(c.title)}</span>}
                   <small>{c.issuer} · {c.year}</small>
                 </li>
@@ -287,6 +293,8 @@ export default function App({ lang = 'fr' }) {
           </div>
         </section>
       </main>
+
+      <Horizon />
 
       <footer className="wrap footer">
         <p>© 2026 {profile.name}</p>

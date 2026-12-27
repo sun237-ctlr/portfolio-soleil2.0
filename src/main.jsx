@@ -6,6 +6,7 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource/jersey-10'
 import './index.css'
 import App from './App.jsx'
+import './pixel.css'
 
 const root = document.getElementById('root')
 const lang = location.pathname.startsWith('/en') ? 'en' : 'fr'

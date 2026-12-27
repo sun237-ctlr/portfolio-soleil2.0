@@ -132,7 +132,7 @@ export const ui = {
     see: 'Voir les projets', write: 'Me contacter', cv: 'Télécharger mon CV',
     facts: [['Diplôme', 'DUT Génie Informatique, IUT de Douala (2026)'], ['Expérience', 'Full-stack chez DIGIPLUS Consulting (janv. – juin 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Basée à', 'Douala, Cameroun']],
     workTitle: 'Projets', workLead: 'Quatre réalisations, avec leur architecture.',
-    archi: 'Architecture', code: 'Code', demo: 'Voir en ligne',
+    archi: 'Architecture', code: 'Code', demo: 'Voir en ligne', replay: 'Voir dans le jeu',
     skillsTitle: 'Compétences', skillsLead: 'Les outils avec lesquels je construis, de l’interface au déploiement.',
     aboutTitle: 'À propos',
     about: [
@@ -163,7 +163,7 @@ export const ui = {
     see: 'View projects', write: 'Get in touch', cv: 'Download my résumé',
     facts: [['Degree', 'DUT in Computer Engineering, IUT Douala (2026)'], ['Experience', 'Full-stack at DIGIPLUS Consulting (Jan – Jun 2026)'], ['Stack', 'React, Node.js, Python, PostgreSQL'], ['Based in', 'Douala, Cameroon']],
     workTitle: 'Selected work', workLead: 'Four projects, each with its architecture.',
-    archi: 'Architecture', code: 'Code', demo: 'Live site',
+    archi: 'Architecture', code: 'Code', demo: 'Live site', replay: 'See it in the game',
     skillsTitle: 'Skills', skillsLead: 'The tools I build with, from interface to deployment.',
     aboutTitle: 'About',
     about: [

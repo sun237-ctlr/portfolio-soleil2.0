@@ -1,0 +1,66 @@
+/* Le reste du site reprend l'univers du jeu : police pixel pour les titres, cadres en escalier,
+   boutons en relief. Le texte courant reste en DM Sans pour la lecture. */
+:root { --pixel: 'Jersey 10', ui-monospace, monospace; --edge: #24151c; }
+:root[data-theme='dark'] { --edge: #000; }
+
+h2, h3, h4, .logo, .facts dd { font-family: var(--pixel); letter-spacing: .01em; }
+main > section > .head h2, .contact h2 { font-size: clamp(2.8rem, 7vw, 4.6rem); line-height: 1; letter-spacing: .01em; }
+.head h2::before, .contact h2::before { content: ''; display: block; width: 8px; height: 8px; margin-bottom: 1rem; background: var(--rose); box-shadow: 14px 0 var(--green), 28px 0 var(--line); }
+.body h3 { font-size: clamp(2.3rem, 4.5vw, 3.2rem); line-height: 1; letter-spacing: .01em; }
+.skill h3 { font-size: 1.7rem; }
+h4 { font-size: 1.45rem; line-height: 1.1; }
+.eyebrow, .facts dt { font-family: var(--pixel); font-size: 1.05rem; letter-spacing: .1em; }
+.logo { font-size: 2rem; }
+.facts dd { font-size: 1.45rem; }
+.sub { font-size: 2rem; }
+
+/* le sol du jeu sépare les sections */
+section { border-top: 0; position: relative; }
+main > section::before { content: ''; position: absolute; top: 0; left: 50%; width: 100vw; margin-left: -50vw; height: 10px; background: linear-gradient(var(--green) 0 4px, var(--line) 4px 6px, transparent 6px), repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 18px); }
+body { overflow-x: clip; }
+
+/* cadres */
+.visual, .form, .facts { border: 0; border-radius: 0; box-shadow: 0 -3px 0 var(--rose), 0 3px 0 var(--rose), -3px 0 0 var(--rose), 3px 0 0 var(--rose); }
+.visual { padding: 0; background-image: none; }
+.vignette { display: block; width: 100%; height: auto; image-rendering: pixelated; border-bottom: 3px solid var(--rose); }
+.visual .diagram { padding: clamp(.75rem, 3vw, 1.6rem); }
+.node, .node-side { rx: 0; }
+.node { stroke-width: 3; }
+.node-text { font-family: var(--pixel); font-size: 23px; }
+.node-text-small { font-size: 21px; }
+
+/* boutons et étiquettes */
+.btn, .copy, .round { border-radius: 0; border: 2px solid var(--edge); box-shadow: 0 4px 0 var(--edge); }
+.btn { font: 400 1.25rem var(--pixel); letter-spacing: .04em; background: var(--surface); }
+.btn-solid, .btn-solid:hover { background: var(--rose); }
+.btn:active, .copy:active, .round:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.copy { font: 400 1.05rem var(--pixel); }
+.round { background: var(--surface); }
+.lang { font: 400 1.1rem var(--pixel); }
+.nav a { font: 400 1.25rem var(--pixel); letter-spacing: .04em; border-bottom-width: 3px; }
+.tags li { border-radius: 0; border-width: 2px; font: 400 1.2rem var(--pixel); letter-spacing: .02em; color: var(--text); background: var(--surface); }
+.project .actions { margin-top: 1.4rem; }
+
+/* compétences : un inventaire */
+.skill svg, .certs svg { width: 44px; height: 44px; padding: 9px; border: 2px solid var(--edge); background: var(--surface); box-shadow: inset 0 0 0 2px var(--line); }
+.skill { grid-template-columns: 44px 200px 1fr; }
+.certs li { grid-template-columns: 44px 1fr auto; }
+
+/* à propos */
+.photo { border-radius: 0; border: 3px solid var(--edge); box-shadow: 0 0 0 4px var(--rose); margin-left: 4px; }
+.timeline li { border-left-width: 3px; }
+.timeline li::before { border-radius: 0; left: -8px; width: 13px; height: 13px; border: 2px solid var(--edge); }
+blockquote { display: flex; align-items: center; gap: 1rem; font: 400 1.6rem/1.2 var(--pixel); color: #2b1b1b; background: #fdf8f2; border: 3px solid var(--edge); box-shadow: inset 0 0 0 3px var(--rose); padding: 1rem 1.1rem; }
+.face { flex: none; width: 65px; height: 70px; image-rendering: pixelated; background: #3d2a35; border: 2px solid var(--edge); }
+
+/* contact et pied de page */
+input, select, textarea { border-radius: 0; border-width: 2px; }
+.horizon { display: block; width: 100%; height: 260px; image-rendering: pixelated; }
+.footer { border-top: 0; }
+
+@media (max-width: 480px) {
+  .skill { grid-template-columns: 44px 1fr; }
+  .certs li { grid-template-columns: 44px 1fr; }
+}
+@media (scripting: none) { .vignette, .horizon, .face { display: none; } }
+@media print { .vignette, .horizon, .face, main > section::before { display: none; } .btn { box-shadow: none; } }
