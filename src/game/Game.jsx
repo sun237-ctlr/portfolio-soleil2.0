@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, Play, Volume2, VolumeX } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, DoorOpen, Play, Volume2, VolumeX } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
 import { STEP } from './draw'
 import { drawFloor, drawWorlds, lightWorlds } from './worlds'
+import { drawBanner, drawDoor, drawMail, lightDoor } from './react'
+import Inside from './Inside'
 import { drawForeground, drawLamps, drawMountain, drawSky, fireflies, glow, headlight, lampLight, nightAt, shade } from './light'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene, lightScene } from './sprites'
@@ -23,7 +25,7 @@ function stations(lang) {
     step(0, 'school'),
     step(1, 'campus'),
     step(2, 'office'),
-    ...projects.map((p, i) => ({ scene: SCENE[i], label: tr(p.kind), title: p.title, text: tr(p.summary), tags: p.tech.slice(0, 4), link: `#p-${p.id}` })),
+    ...projects.map((p, i) => ({ scene: SCENE[i], label: tr(p.kind), title: p.title, text: tr(p.summary), tags: p.tech.slice(0, 4), link: `#p-${p.id}`, project: p })),
     { scene: 'mail', label: tr({ fr: 'Fin du niveau', en: 'End of level' }), title: ui[lang].contactTitle, text: ui[lang].contactLead, tags: [], link: '#contact', end: true },
   ]
 }
@@ -43,6 +45,12 @@ export default function Game({ lang }) {
   const [got, setGot] = useState(0)
   const audio = useRef(null)
   const [sound, setSound] = useState(false)
+  const [inside, setInside] = useState(null)
+  const visiting = useRef(false)
+  const leave = useCallback(() => setInside(null), [])
+  // on n'entre ni au départ ni à la boîte aux lettres
+  const canEnter = (i) => i > 0 && i < list.length - 1
+  useEffect(() => { visiting.current = inside !== null }, [inside])
 
   useEffect(() => () => { audio.current?.close() }, [])
 
@@ -64,6 +72,9 @@ export default function Game({ lang }) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const taken = new Set()
     const bits = []
+    const doors = list.map(() => 0)
+    const unlocked = new Set()
+    let banner = null
     let talk = -1, since = 0, wasAir = false
     // téléphone : l'écran du jeu est en haut, les textes et les boutons en dessous
     const small = matchMedia('(max-width: 700px)')
@@ -91,6 +102,7 @@ export default function Game({ lang }) {
       const dt = Math.min((now - (last || now)) / 16.67, 3)
       last = now
       if (!playing() || document.hidden) { audio.current?.pause(); return }
+      if (visiting.current) return
       audio.current?.resume()
       tick += calm ? 0 : dt
       const ctl = input.current
@@ -125,8 +137,21 @@ export default function Game({ lang }) {
       drawStreet(sctx, w, ground, cam)
       const seen = []
       for (let i = 0; i < list.length; i++) {
+        // le lieu réagit quand Soleil arrive devant
+        const here = i > 0 && Math.abs(pos - i * STEP) < 60
+        doors[i] = calm ? Number(here) : Math.min(1, Math.max(0, doors[i] + (here ? 0.06 : -0.06) * dt))
+        if (here && !unlocked.has(i)) {
+          unlocked.add(i)
+          banner = { i, age: 0 }
+          audio.current?.play('win')
+          if (!calm) for (const dx of [-30, 0, 30]) burst(bits, 'spark', i * STEP + dx, ground - 90)
+        }
         const x = i * STEP + 46 - cam
-        if (x > -100 && x < w + 100) { drawScene(sctx, list[i].scene, x, ground, tick, progress > 0.55); seen.push([list[i].scene, x]) }
+        if (x > -100 && x < w + 100) {
+          drawScene(sctx, list[i].scene, x, ground, tick + doors[i] * tick * 2, progress > 0.55 || doors[i] > 0.5)
+          drawDoor(sctx, list[i].scene, x, ground, doors[i])
+          seen.push([list[i].scene, x, i])
+        }
       }
       drawLamps(sctx, w, ground, cam)
       drawFloor(sctx, w, h, ground, cam)
@@ -137,7 +162,12 @@ export default function Game({ lang }) {
 
       // tout ce qui éclaire
       lightWorlds(ctx, w, ground, cam, night, tick)
-      for (const [scene, x] of seen) lightScene(ctx, scene, x, ground, night, tick)
+      for (const [scene, x, i] of seen) {
+        lightScene(ctx, scene, x, ground, night, tick)
+        if (night) drawDoor(ctx, scene, x, ground, doors[i])
+        lightDoor(ctx, scene, x, ground, doors[i], tick)
+        if (scene === 'mail') drawMail(ctx, x, ground, doors[i], tick)
+      }
       lampLight(ctx, w, ground, cam, night)
       for (const [x, y, dir] of lights) headlight(ctx, x, y, dir, ground, night)
       fireflies(ctx, w, ground, cam, tick, night)
@@ -159,13 +189,13 @@ export default function Game({ lang }) {
       drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
       drawParticles(ctx, bits, cam, dt)
       drawForeground(ctx, w, h, ground, cam, tick, me + 30)
+      if (banner) { drawBanner(ctx, me, ground, t.unlocked, banner.age); banner.age += dt }
       drawRain(ctx, w, ground, progress, tick)
       // le personnage le plus proche parle
       const close = Math.round(pos / STEP)
       const speaker = Math.abs(pos - close * STEP) < 55 ? close : -1
       if (speaker !== talk) {
         talk = speaker; since = 0
-        if (talk === list.length - 1) audio.current?.play('win')
       }
       // petit bip pendant que la bulle s'écrit
       if (talk >= 0 && !calm) {
@@ -180,8 +210,17 @@ export default function Game({ lang }) {
     }
 
     const typing = (e) => e.target.closest?.('input, textarea, select, button, a')
+    // toucher le bâtiment pour y entrer
+    const tap = (e) => {
+      const r = cv.getBoundingClientRect()
+      const x = ((e.clientX - r.left) * w) / r.width, up = floor() - ((e.clientY - r.top) * h) / r.height
+      const i = Math.round(prev / STEP)
+      if (canEnter(i) && doors[i] > 0.5 && Math.abs(x - (i * STEP + 46 - prev + (w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)))) < 60 && up > -10 && up < 150) setInside(i)
+    }
     const down = (e) => {
-      if (!playing() || e.altKey || e.ctrlKey || e.metaKey) return
+      if (!playing() || visiting.current || e.altKey || e.ctrlKey || e.metaKey) return
+      const near = Math.round(prev / STEP)
+      if ((e.key === 'Enter' || e.key === 'e') && canEnter(near) && doors[near] > 0.5 && !typing(e)) { e.preventDefault(); setInside(near); return }
       const side = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
       if (side) { input.current.dir = side; e.preventDefault() }
       else if ((e.key === 'ArrowUp' || e.key === ' ') && !typing(e)) { input.current.jump = true; e.preventDefault() }
@@ -193,6 +232,7 @@ export default function Game({ lang }) {
     ro.observe(cv)
     resize()
     raf = requestAnimationFrame(frame)
+    cv.addEventListener('click', tap)
     addEventListener('keydown', down)
     addEventListener('keyup', up)
     addEventListener('blur', stop)
@@ -200,6 +240,7 @@ export default function Game({ lang }) {
     addEventListener('pointercancel', stop)
     return () => {
       cancelAnimationFrame(raf); ro.disconnect()
+      cv.removeEventListener('click', tap)
       removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', stop)
       removeEventListener('pointerup', stop); removeEventListener('pointercancel', stop)
     }
@@ -246,7 +287,12 @@ export default function Game({ lang }) {
               <h2>{s.title}</h2>
               <p>{s.text}</p>
               {s.tags.length > 0 && <ul>{s.tags.map((x) => <li key={x}>{x}</li>)}</ul>}
-              {s.link && <a className="pill solid" href={s.link}>{s.end ? ui[lang].write : t.more} <ArrowRight size={15} /></a>}
+              {(canEnter(current) || s.link) && (
+                <div className="actions">
+                  {canEnter(current) && <button className="pill enter" onClick={() => setInside(current)}><DoorOpen size={15} /> {t.enter}</button>}
+                  {s.link && <a className="pill solid" href={s.link}>{s.end ? ui[lang].write : t.more} <ArrowRight size={15} /></a>}
+                </div>
+              )}
               {s.end && got === ITEMS.length && <p className="kicker">{t.all}</p>}
             </>
           )}
@@ -260,6 +306,7 @@ export default function Game({ lang }) {
           <button {...hold(1)} aria-label={t.right}><ArrowRight /></button>
           <button className="jump" onPointerDown={(e) => { e.preventDefault(); input.current.jump = true }} onClick={(e) => { if (e.detail === 0) input.current.jump = true }} aria-label={t.jump}><ArrowUp /></button>
         </div>
+        {inside !== null && <Inside station={list[inside]} index={inside} lang={lang} onClose={leave} />}
       </div>
     </div>
   )
