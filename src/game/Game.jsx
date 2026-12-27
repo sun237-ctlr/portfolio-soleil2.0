@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, Play, Volume2, VolumeX } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
-import { STEP, drawGround, drawSky } from './draw'
+import { STEP, drawGround } from './draw'
+import { drawForeground, drawLamps, drawMountain, drawSky, fireflies, glow, headlight, lampLight, nightAt, shade } from './light'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
-import { drawHero, drawScene } from './sprites'
+import { drawHero, drawScene, lightScene } from './sprites'
 import { DIALOGS, burst, drawBirds, drawMarker, drawParticles, drawPeople, npcX } from './life'
 import { MiniMap, Talk } from './Hud'
 import { drawText, textWidth } from './font'
@@ -56,6 +57,9 @@ export default function Game({ lang }) {
     const el = section.current
     const cv = canvas.current
     const ctx = cv.getContext('2d')
+    // la rue est dessinée à part, pour recevoir la couleur du soir sans toucher au ciel
+    const street = document.createElement('canvas')
+    const sctx = street.getContext('2d')
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const taken = new Set()
     const bits = []
@@ -73,7 +77,10 @@ export default function Game({ lang }) {
         : Math.max(2, Math.floor(r.height / 260))
       w = cv.width = Math.ceil(r.width / scale)
       h = cv.height = Math.ceil(r.height / scale)
+      street.width = w
+      street.height = h
       ctx.imageSmoothingEnabled = false
+      sctx.imageSmoothingEnabled = false
     }
     const range = () => el.offsetHeight - cv.closest('.stage').offsetHeight
     const playing = () => el.getBoundingClientRect().bottom > innerHeight * 0.6
@@ -104,20 +111,33 @@ export default function Game({ lang }) {
       const cam = pos - me
       if (wasAir && y === 0 && !calm) burst(bits, 'dust', pos, ground - 3)
       wasAir = y > 0
-      drawSky(ctx, w, h, progress)
-      const night = progress > 0.72
-      drawClouds(ctx, w, h, cam, tick, night)
-      drawBirds(ctx, w, h, tick, night)
-      drawWouri(ctx, w, ground, cam, tick, night)
-      drawBank(ctx, w, ground, cam)
-      drawStreet(ctx, w, ground, cam)
+      const night = nightAt(progress)
+      drawSky(ctx, w, h, ground, progress, tick)
+      drawClouds(ctx, w, h, cam, tick, progress)
+      drawBirds(ctx, w, h, tick, night > 0.5)
+      drawMountain(ctx, w, ground, cam, progress)
+      drawWouri(ctx, w, h, ground, cam, tick, progress)
+
+      sctx.clearRect(0, 0, w, h)
+      drawBank(sctx, w, ground, cam)
+      drawStreet(sctx, w, ground, cam)
+      const seen = []
       for (let i = 0; i < list.length; i++) {
         const x = i * STEP + 46 - cam
-        if (x > -100 && x < w + 100) drawScene(ctx, list[i].scene, x, ground, tick, progress > 0.55)
+        if (x > -100 && x < w + 100) { drawScene(sctx, list[i].scene, x, ground, tick, progress > 0.55); seen.push([list[i].scene, x]) }
       }
-      drawGround(ctx, w, h, ground, cam)
-      drawPeople(ctx, w, ground, cam, tick)
-      drawTraffic(ctx, w, ground, cam, tick)
+      drawLamps(sctx, w, ground, cam)
+      drawGround(sctx, w, h, ground, cam)
+      drawPeople(sctx, w, ground, cam, tick)
+      const lights = drawTraffic(sctx, w, ground, cam, tick)
+      shade(sctx, w, h, progress)
+      ctx.drawImage(street, 0, 0)
+
+      // tout ce qui éclaire
+      for (const [scene, x] of seen) lightScene(ctx, scene, x, ground, night, tick)
+      lampLight(ctx, w, ground, cam, night)
+      for (const [x, y, dir] of lights) headlight(ctx, x, y, dir, ground, night)
+      fireflies(ctx, w, ground, cam, tick, night)
 
       for (const it of ITEMS) {
         if (taken.has(it.name)) continue
@@ -132,8 +152,10 @@ export default function Game({ lang }) {
       }
 
       const shadow = Math.max(4, 11 - Math.round(y / 8))
+      if (night) glow(ctx, me, ground - y - 24, 26, 32, '255,200,150', 0.22 * night)
       drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
       drawParticles(ctx, bits, cam, dt)
+      drawForeground(ctx, w, h, ground, cam, tick, me + 30)
       drawRain(ctx, w, ground, progress, tick)
       // le personnage le plus proche parle
       const close = Math.round(pos / STEP)

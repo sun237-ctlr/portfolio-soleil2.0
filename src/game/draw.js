@@ -1,36 +1,6 @@
 // Tout le décor est dessiné en rectangles : aucune image à charger, aucun personnage emprunté.
 export const STEP = 300 // distance entre deux étapes, en pixels du jeu
 
-// Le ciel suit le parcours : aube, jour, crépuscule, nuit.
-const SKIES = [['#3b2a4a', '#e7a48f'], ['#7fa8b8', '#f3dcc7'], ['#6d4a6e', '#e59a7a'], ['#141327', '#3d3154']]
-const mix = (a, b, t) => {
-  const n = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
-  return `rgb(${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * t)).join(',')})`
-}
-
-export function drawSky(ctx, w, h, progress) {
-  const f = progress * (SKIES.length - 1)
-  const i = Math.min(Math.floor(f), SKIES.length - 2)
-  const g = ctx.createLinearGradient(0, 0, 0, h)
-  g.addColorStop(0, mix(SKIES[i][0], SKIES[i + 1][0], f - i))
-  g.addColorStop(1, mix(SKIES[i][1], SKIES[i + 1][1], f - i))
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, w, h)
-  const night = Math.max(0, (progress - 0.7) / 0.3)
-  if (night) {
-    ctx.fillStyle = `rgba(255,246,230,${night})`
-    for (let k = 0; k < 60; k++) ctx.fillRect((k * 97) % w, (k * 53) % Math.round(h * 0.6), 1, 1)
-  }
-  // le soleil se couche au fil du niveau
-  const sx = Math.round(w * (0.15 + progress * 0.7))
-  const sy = Math.round(h * (0.62 - Math.sin(Math.PI * Math.min(progress, 0.85)) * 0.22))
-  ctx.fillStyle = progress > 0.82 ? '#f1e9d8' : '#ffd9a0'
-  for (let y = -14; y <= 14; y += 2) {
-    const half = Math.round(Math.sqrt(196 - y * y) / 2) * 2
-    ctx.fillRect(sx - half, sy + y, half * 2, 2)
-  }
-}
-
 export function drawGround(ctx, w, h, ground, cam) {
   const rect = (c, x, y, rw, rh) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), y, rw, rh) }
   rect('#4b2f33', 0, ground, w, h - ground)

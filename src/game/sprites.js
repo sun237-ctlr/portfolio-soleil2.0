@@ -1,5 +1,6 @@
 // Pixel art dessiné par le code. Chaque image est préparée une fois, contournée, puis réutilisée.
 import { drawText, textWidth } from './font'
+import { glow } from './light'
 
 const OUT = '#24151c'
 const cache = new Map()
@@ -100,7 +101,12 @@ export function drawHero(ctx, x, ground, { walking, pos, air, tick, facing, shad
 /* ───────── Bâtiments ───────── */
 const WIN = { day: ['#6f8fa8', '#a9c8d8'], night: ['#ffcf7a', '#fff0c4'] }
 
+// fenêtres allumées de chaque bâtiment, pour les faire briller la nuit
+const WINDOWS = {}
+let collect = []
+
 function win(r, x, y, w, h, lit) {
+  if (lit) collect.push([x, y, w, h])
   const [dark, light] = WIN[lit ? 'night' : 'day']
   r('#f7ede0', x - 1, y - 1, w + 2, h + 2); r(dark, x, y, w, h)
   r(light, x + 1, y + 1, 2, h - 3); r(light, x + 3, y + 1, 1, 2)
@@ -197,6 +203,14 @@ const LIVE = {
   mail(ctx, box, t) { if (Math.floor(t / 30) % 2) box('#fff0c4', 119, 82, 3, 11) },
 }
 
+function drawSign(ctx, name, left, top) {
+  const [text, sx, sy] = SIGNS[name]
+  const half = Math.ceil(textWidth(text) / 2) + 5
+  ctx.fillStyle = OUT; ctx.fillRect(left + sx - half - 1, top + sy - 9, half * 2 + 2, 16)
+  ctx.fillStyle = '#fdf1e4'; ctx.fillRect(left + sx - half, top + sy - 8, half * 2, 14)
+  drawText(ctx, text, left + sx, top + sy - 4, OUT)
+}
+
 // x = centre, ground = niveau du sol
 export function drawScene(ctx, name, x, ground, tick, lit) {
   if (name === 'start') {
@@ -208,11 +222,42 @@ export function drawScene(ctx, name, x, ground, tick, lit) {
   const left = Math.round(x) - 76, top = ground - 180
   ctx.fillStyle = 'rgba(20,10,20,.28)'
   ctx.fillRect(left + 18, ground - 2, 128, 4)
-  ctx.drawImage(sprite(`${name}-${lit}`, 164, 180, (r) => BUILD[name](r, lit)), left, top)
+  ctx.drawImage(sprite(`${name}-${lit}`, 164, 180, (r) => {
+    collect = []
+    BUILD[name](r, lit)
+    if (lit) WINDOWS[name] = collect
+  }), left, top)
   LIVE[name]?.(ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
-  const [text, sx, sy] = SIGNS[name]
-  const half = Math.ceil(textWidth(text) / 2) + 5
-  ctx.fillStyle = OUT; ctx.fillRect(left + sx - half - 1, top + sy - 9, half * 2 + 2, 16)
-  ctx.fillStyle = '#fdf1e4'; ctx.fillRect(left + sx - half, top + sy - 8, half * 2, 14)
-  drawText(ctx, text, left + sx, top + sy - 4, OUT)
+  drawSign(ctx, name, left, top)
+}
+
+// halos colorés des écrans et enseignes : [x, y, rayon x, rayon y, couleur]
+const SHINE = {
+  board: [[78, 92, 80, 60, '255,236,220']], arcade: [[76, 98, 44, 40, '150,120,255'], [78, 59, 48, 20, '255,160,190']],
+  servers: [[33, 120, 34, 70, '120,220,170'], [77, 112, 34, 80, '120,190,255'], [121, 120, 34, 70, '120,220,170']],
+  townhall: [[75, 78, 40, 36, '255,220,160']], mail: [[76, 112, 48, 40, '255,200,170']], office: [[76, 33, 56, 16, '255,160,160']],
+}
+
+// appelé après le voile du soir : la lumière des fenêtres, des portes et des écrans
+export function lightScene(ctx, name, x, ground, night, tick) {
+  if (!night || name === 'start') return
+  const left = Math.round(x) - 76, top = ground - 180
+  for (const [wx, wy, ww, wh] of WINDOWS[name] || []) {
+    ctx.globalAlpha = night
+    ctx.fillStyle = '#ffcf7a'; ctx.fillRect(left + wx, top + wy, ww, wh)
+    ctx.fillStyle = '#fff0c4'; ctx.fillRect(left + wx + 1, top + wy + 1, 2, wh - 3)
+    ctx.fillStyle = '#a8704a'; ctx.fillRect(left + wx + Math.floor(ww / 2), top + wy, 1, wh)
+    ctx.globalAlpha = 1
+    glow(ctx, left + wx + ww / 2, top + wy + wh / 2, ww * 1.5, wh * 1.2, '255,190,100', 0.4 * night)
+  }
+  const pulse = 0.85 + 0.15 * Math.sin(tick / 17)
+  for (const [sx, sy, rx, ry, rgb] of SHINE[name] || []) glow(ctx, left + sx, top + sy, rx, ry, rgb, 0.3 * night * pulse)
+  if (name === 'arcade' || name === 'servers' || name === 'board') LIVE[name](ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
+  // l'enseigne reste éclairée
+  const [, sx, sy] = SIGNS[name]
+  ctx.globalAlpha = night
+  drawSign(ctx, name, left, top)
+  ctx.globalAlpha = 1
+  glow(ctx, left + sx, top + sy, 46, 16, '255,220,170', 0.28 * night)
+  glow(ctx, left + 78, ground + 2, 66, 11, '255,190,110', 0.45 * night)
 }
