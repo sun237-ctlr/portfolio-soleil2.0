@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
-import { STEP, drawGround, drawHills, drawSky } from './draw'
+import { STEP, drawGround, drawSky } from './draw'
+import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene } from './sprites'
 import './game.css'
 
@@ -77,13 +78,17 @@ export default function Game({ lang }) {
       const me = w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)
       const cam = pos - me
       drawSky(ctx, w, h, progress)
-      drawHills(ctx, w, ground, cam, 0.2, 'rgba(60,40,70,.35)', 44)
-      drawHills(ctx, w, ground, cam, 0.45, 'rgba(62,74,55,.65)', 26)
+      const night = progress > 0.72
+      drawClouds(ctx, w, h, cam, tick, night)
+      drawWouri(ctx, w, ground, cam, tick, night)
+      drawBank(ctx, w, ground, cam)
+      drawStreet(ctx, w, ground, cam)
       for (let i = 0; i < list.length; i++) {
         const x = i * STEP + 46 - cam
         if (x > -100 && x < w + 100) drawScene(ctx, list[i].scene, x, ground, tick, progress > 0.55)
       }
       drawGround(ctx, w, h, ground, cam)
+      drawTraffic(ctx, w, ground, cam, tick)
 
       ctx.font = '8px monospace'
       ctx.textAlign = 'center'
@@ -101,6 +106,7 @@ export default function Game({ lang }) {
 
       const shadow = Math.max(4, 11 - Math.round(y / 8))
       drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
+      drawRain(ctx, w, ground, progress, tick)
 
       const near = Math.round(pos / STEP)
       if (near !== station) { station = near; setCurrent(near) }

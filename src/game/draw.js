@@ -31,15 +31,6 @@ export function drawSky(ctx, w, h, progress) {
   }
 }
 
-export function drawHills(ctx, w, ground, cam, depth, color, amp) {
-  ctx.fillStyle = color
-  for (let x = 0; x < w + 8; x += 8) {
-    const wx = x + Math.floor((cam * depth) / 8) * 8
-    const y = Math.round((Math.sin(wx / 71) + Math.sin(wx / 29) * 0.5 + 1.5) * amp / 4) * 4
-    ctx.fillRect(x - ((cam * depth) % 8), ground - y - 12, 9, y + 12)
-  }
-}
-
 export function drawGround(ctx, w, h, ground, cam) {
   const rect = (c, x, y, rw, rh) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), y, rw, rh) }
   rect('#4b2f33', 0, ground, w, h - ground)

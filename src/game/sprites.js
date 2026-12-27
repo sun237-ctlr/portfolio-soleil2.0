@@ -2,7 +2,7 @@
 const OUT = '#24151c'
 const cache = new Map()
 
-function sprite(key, w, h, paint) {
+export function sprite(key, w, h, paint) {
   let c = cache.get(key)
   if (c) return c
   c = document.createElement('canvas')
