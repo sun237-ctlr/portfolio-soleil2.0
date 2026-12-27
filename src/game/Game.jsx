@@ -4,6 +4,7 @@ import { profile, projects, timeline, ui } from '../content'
 import { STEP, drawGround, drawSky } from './draw'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene } from './sprites'
+import { DIALOGS, burst, drawBirds, drawBubble, drawParticles, drawPeople, npcX } from './life'
 import './game.css'
 
 const PX = 3 // pixels de défilement pour un pixel du jeu
@@ -42,6 +43,8 @@ export default function Game({ lang }) {
     const ctx = cv.getContext('2d')
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
     const taken = new Set()
+    const bits = []
+    let talk = -1, since = 0, wasAir = false
     let raf, w = 0, h = 0, last = 0, tick = 0, y = 0, vy = 0, prev = 0, facing = 1, walking = 0, station = -1
 
     const resize = () => {
@@ -68,7 +71,7 @@ export default function Game({ lang }) {
       prev = pos
       if (Math.abs(moved) > 0.05) { facing = Math.sign(moved); walking = 8 } else walking = Math.max(0, walking - dt)
 
-      if (ctl.jump && y === 0) vy = 6.2
+      if (ctl.jump && y === 0) { vy = 6.2; if (!calm) burst(bits, 'dust', pos, h - (w < 400 ? 50 : 40) - 3) }
       ctl.jump = false
       y += vy * dt
       vy -= 0.34 * dt
@@ -77,9 +80,12 @@ export default function Game({ lang }) {
       const ground = h - (w < 400 ? 50 : 40)
       const me = w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)
       const cam = pos - me
+      if (wasAir && y === 0 && !calm) burst(bits, 'dust', pos, ground - 3)
+      wasAir = y > 0
       drawSky(ctx, w, h, progress)
       const night = progress > 0.72
       drawClouds(ctx, w, h, cam, tick, night)
+      drawBirds(ctx, w, h, tick, night)
       drawWouri(ctx, w, ground, cam, tick, night)
       drawBank(ctx, w, ground, cam)
       drawStreet(ctx, w, ground, cam)
@@ -88,6 +94,7 @@ export default function Game({ lang }) {
         if (x > -100 && x < w + 100) drawScene(ctx, list[i].scene, x, ground, tick, progress > 0.55)
       }
       drawGround(ctx, w, h, ground, cam)
+      drawPeople(ctx, w, ground, cam, tick)
       drawTraffic(ctx, w, ground, cam, tick)
 
       ctx.font = '8px monospace'
@@ -96,7 +103,7 @@ export default function Game({ lang }) {
         if (taken.has(it.name)) continue
         const x = it.x - cam
         const iy = ground - (it.high ? 68 : 22) + Math.round(Math.sin(tick / 14 + it.x) * 2)
-        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); continue }
+        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); if (!calm) burst(bits, 'spark', it.x, iy); continue }
         if (x < -30 || x > w + 30) continue
         const half = Math.ceil(ctx.measureText(it.name).width / 2) + 4
         ctx.fillStyle = '#2b1b1b'; ctx.fillRect(Math.round(x - half - 1), iy - 8, half * 2 + 2, 14)
@@ -106,7 +113,14 @@ export default function Game({ lang }) {
 
       const shadow = Math.max(4, 11 - Math.round(y / 8))
       drawHero(ctx, me, ground, { walking: walking > 0, pos, air: y > 0, tick, facing, shadow })(y)
+      drawParticles(ctx, bits, cam, dt)
       drawRain(ctx, w, ground, progress, tick)
+      // le personnage le plus proche parle
+      const close = Math.round(pos / STEP)
+      const speaker = Math.abs(pos - close * STEP) < 55 ? close : -1
+      if (speaker !== talk) { talk = speaker; since = 0 }
+      since += dt
+      if (talk >= 0) drawBubble(ctx, w, ground, npcX(talk) - cam, DIALOGS[talk][lang], calm ? 999 : Math.floor(since * 0.7))
 
       const near = Math.round(pos / STEP)
       if (near !== station) { station = near; setCurrent(near) }
@@ -181,6 +195,8 @@ export default function Game({ lang }) {
             </>
           )}
         </div>
+
+        <p className="sr" aria-live="polite">{DIALOGS[current].who[lang]} : {DIALOGS[current][lang]}</p>
 
         <div className="pad">
           <button {...hold(-1)} aria-label={t.left}><ArrowLeft /></button>
