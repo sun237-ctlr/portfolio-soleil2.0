@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/lora'
 import '@fontsource-variable/lora/wght-italic.css'
 import '@fontsource-variable/dm-sans'
+import '@fontsource/jersey-10'
 import './index.css'
 import App from './App.jsx'
 

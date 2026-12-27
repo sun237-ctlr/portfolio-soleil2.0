@@ -4,7 +4,9 @@ import { profile, projects, timeline, ui } from '../content'
 import { STEP, drawGround, drawSky } from './draw'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene } from './sprites'
-import { DIALOGS, burst, drawBirds, drawBubble, drawParticles, drawPeople, npcX } from './life'
+import { DIALOGS, burst, drawBirds, drawMarker, drawParticles, drawPeople, npcX } from './life'
+import { MiniMap, Talk } from './Hud'
+import { drawText, textWidth } from './font'
 import { createAudio } from './audio'
 import './game.css'
 
@@ -58,16 +60,22 @@ export default function Game({ lang }) {
     const taken = new Set()
     const bits = []
     let talk = -1, since = 0, wasAir = false
+    // téléphone : l'écran du jeu est en haut, les textes et les boutons en dessous
+    const small = matchMedia('(max-width: 700px)')
+    const floor = () => h - (small.matches ? 24 : 40)
     let raf, w = 0, h = 0, last = 0, tick = 0, y = 0, vy = 0, prev = 0, facing = 1, walking = 0, station = -1
 
     const resize = () => {
       const r = cv.getBoundingClientRect()
-      const scale = r.width < 700 ? 2 : Math.max(2, Math.floor(r.height / 260))
+      const dpr = window.devicePixelRatio || 1
+      const scale = small.matches
+        ? Math.min(2, Math.max(1, Math.round((r.height / 225) * dpr) / dpr))
+        : Math.max(2, Math.floor(r.height / 260))
       w = cv.width = Math.ceil(r.width / scale)
       h = cv.height = Math.ceil(r.height / scale)
       ctx.imageSmoothingEnabled = false
     }
-    const range = () => el.offsetHeight - cv.parentElement.offsetHeight
+    const range = () => el.offsetHeight - cv.closest('.stage').offsetHeight
     const playing = () => el.getBoundingClientRect().bottom > innerHeight * 0.6
 
     const frame = (now) => {
@@ -85,13 +93,13 @@ export default function Game({ lang }) {
       prev = pos
       if (Math.abs(moved) > 0.05) { facing = Math.sign(moved); walking = 8 } else walking = Math.max(0, walking - dt)
 
-      if (ctl.jump && y === 0) { vy = 6.2; audio.current?.play('jump'); if (!calm) burst(bits, 'dust', pos, h - (w < 400 ? 50 : 40) - 3) }
+      if (ctl.jump && y === 0) { vy = 6.2; audio.current?.play('jump'); if (!calm) burst(bits, 'dust', pos, floor() - 3) }
       ctl.jump = false
       y += vy * dt
       vy -= 0.34 * dt
       if (y <= 0) { y = 0; vy = 0 }
 
-      const ground = h - (w < 400 ? 50 : 40)
+      const ground = floor()
       const me = w < 400 ? Math.round(w * 0.3) : Math.round(w * 0.38)
       const cam = pos - me
       if (wasAir && y === 0 && !calm) burst(bits, 'dust', pos, ground - 3)
@@ -111,18 +119,16 @@ export default function Game({ lang }) {
       drawPeople(ctx, w, ground, cam, tick)
       drawTraffic(ctx, w, ground, cam, tick)
 
-      ctx.font = '8px monospace'
-      ctx.textAlign = 'center'
       for (const it of ITEMS) {
         if (taken.has(it.name)) continue
         const x = it.x - cam
         const iy = ground - (it.high ? 68 : 22) + Math.round(Math.sin(tick / 14 + it.x) * 2)
         if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); audio.current?.play('collect'); if (!calm) burst(bits, 'spark', it.x, iy); continue }
         if (x < -30 || x > w + 30) continue
-        const half = Math.ceil(ctx.measureText(it.name).width / 2) + 4
+        const half = Math.ceil(textWidth(it.name) / 2) + 4
         ctx.fillStyle = '#2b1b1b'; ctx.fillRect(Math.round(x - half - 1), iy - 8, half * 2 + 2, 14)
         ctx.fillStyle = '#ffd9a0'; ctx.fillRect(Math.round(x - half), iy - 7, half * 2, 12)
-        ctx.fillStyle = '#2b1b1b'; ctx.fillText(it.name, Math.round(x), iy + 2)
+        drawText(ctx, it.name, Math.round(x), iy - 4, '#2b1b1b')
       }
 
       const shadow = Math.max(4, 11 - Math.round(y / 8))
@@ -142,7 +148,7 @@ export default function Game({ lang }) {
         if (Math.floor(after / 4) > Math.floor(before / 4) && after <= DIALOGS[talk][lang].length) audio.current?.play('talk')
       }
       since += dt
-      if (talk >= 0 && !(talk === 0 && w < 400)) drawBubble(ctx, w, ground, npcX(talk) - cam, DIALOGS[talk][lang], calm ? 999 : Math.floor(since * 0.7))
+      if (talk >= 0) drawMarker(ctx, ground, npcX(talk) - cam, tick)
 
       const near = Math.round(pos / STEP)
       if (near !== station) { station = near; setCurrent(near) }
@@ -176,7 +182,7 @@ export default function Game({ lang }) {
 
   const goTo = (i) => {
     const el = section.current
-    const range = el.offsetHeight - canvas.current.parentElement.offsetHeight
+    const range = el.offsetHeight - canvas.current.closest('.stage').offsetHeight
     window.scrollTo({ top: el.offsetTop - 68 + (range * i) / (list.length - 1) })
   }
   const hold = (dir) => ({
@@ -191,13 +197,9 @@ export default function Game({ lang }) {
   return (
     <div id="top" className="game" ref={section} style={{ '--travel': `${end * PX}px` }}>
       <div className="stage">
-        <canvas ref={canvas} aria-hidden="true" />
+        <div className="screen"><canvas ref={canvas} aria-hidden="true" /></div>
         <div className="hud">
-          <ol className="dots">
-            {list.map((x, i) => (
-              <li key={x.scene}><button className={i === current ? 'on' : ''} onClick={() => goTo(i)} aria-label={`${t.stage} ${i + 1} : ${x.start ? t.start : x.title}`} /></li>
-            ))}
-          </ol>
+          <MiniMap list={list} current={current} goTo={goTo} label={(x, i) => `${t.stage} ${i + 1} : ${x.start ? t.start : x.title}`} />
           <span className="score">{t.items} {got}/{ITEMS.length}</span>
           <button className="pill sound" onClick={toggleSound} aria-pressed={sound} aria-label={t.sound}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />} <span>{t.sound}</span></button>
           <a className="pill" href="#work">{t.skip} <ChevronsDown size={15} /></a>
@@ -225,6 +227,7 @@ export default function Game({ lang }) {
           )}
         </div>
 
+        <Talk key={`${current}-${lang}`} i={current} lang={lang} />
         <p className="sr" aria-live="polite">{DIALOGS[current].who[lang]} : {DIALOGS[current][lang]}</p>
 
         <div className="pad">

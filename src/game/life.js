@@ -15,7 +15,7 @@ export const DIALOGS = [
   { who: { fr: 'Facteur', en: 'Postman' }, fr: 'Un message pour Soleil ? Je le porte !', en: 'A message for Soleil? I will carry it!', look: ['#55693f', '#76482f', 'cap'] },
 ]
 
-const person = (i) => sprite(`npc${i}`, 24, 44, (r) => {
+export const person = (i) => sprite(`npc${i}`, 24, 44, (r) => {
   const { look } = DIALOGS[i]
   if (look === 'robot') {
     r('#9aa3b8', 6, 8, 12, 11); r('#c9d0e0', 6, 8, 12, 2); r('#1c1f2c', 8, 12, 8, 4); r('#9caf88', 9, 13, 2, 2); r('#9caf88', 13, 13, 2, 2)
@@ -47,31 +47,15 @@ export function drawPeople(ctx, w, ground, cam, tick) {
   })
 }
 
-// bulle qui s'écrit lettre par lettre
-export function drawBubble(ctx, w, ground, x, text, shown) {
-  ctx.font = 'bold 8px monospace'
-  const lines = text.replace(/ ([?!:])/g, '\u00a0$1').split(' ').reduce((out, word) => {
-    const last = out[out.length - 1]
-    if (last && `${last} ${word}`.length <= 20) out[out.length - 1] = `${last} ${word}`
-    else out.push(word)
-    return out
-  }, [])
-  const bw = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width))) + 12
-  const bh = lines.length * 10 + 8
-  const left = Math.round(Math.min(Math.max(x - bw / 2, 4), w - bw - 4))
-  const top = ground - 56 - bh
+// petit signe au-dessus du personnage qui parle (le texte s'affiche dans la boîte de dialogue)
+export function drawMarker(ctx, ground, x, tick) {
+  const left = Math.round(x) - 8, top = ground - 58 + Math.round(Math.sin(tick / 12))
   ctx.fillStyle = '#24151c'
-  ctx.fillRect(left - 1, top - 1, bw + 2, bh + 2)
-  ctx.fillRect(Math.round(x) - 4, top + bh, 8, 3); ctx.fillRect(Math.round(x) - 2, top + bh + 3, 4, 2)
+  ctx.fillRect(left - 1, top - 1, 18, 11); ctx.fillRect(left + 6, top + 10, 4, 2)
   ctx.fillStyle = '#fdf8f2'
-  ctx.fillRect(left, top, bw, bh); ctx.fillRect(Math.round(x) - 3, top + bh, 6, 2)
-  ctx.fillStyle = '#24151c'
-  ctx.textAlign = 'left'
-  let rest = shown
-  lines.forEach((line, i) => {
-    ctx.fillText(line.slice(0, Math.max(0, rest)), left + 6, top + 11 + i * 10)
-    rest -= line.length + 1
-  })
+  ctx.fillRect(left, top, 16, 9); ctx.fillRect(left + 7, top + 9, 2, 2)
+  const on = Math.floor(tick / 14) % 4
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = i < on ? '#8b4b52' : '#b9aaa6'; ctx.fillRect(left + 3 + i * 4, top + 3, 2, 3) }
 }
 
 // particules en coordonnées du monde

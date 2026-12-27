@@ -1,4 +1,6 @@
 // Pixel art dessiné par le code. Chaque image est préparée une fois, contournée, puis réutilisée.
+import { drawText, textWidth } from './font'
+
 const OUT = '#24151c'
 const cache = new Map()
 
@@ -209,10 +211,8 @@ export function drawScene(ctx, name, x, ground, tick, lit) {
   ctx.drawImage(sprite(`${name}-${lit}`, 164, 180, (r) => BUILD[name](r, lit)), left, top)
   LIVE[name]?.(ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
   const [text, sx, sy] = SIGNS[name]
-  ctx.font = 'bold 9px monospace'
-  ctx.textAlign = 'center'
-  const half = Math.ceil(ctx.measureText(text).width / 2) + 5
-  ctx.fillStyle = OUT; ctx.fillRect(left + sx - half - 1, top + sy - 8, half * 2 + 2, 14)
-  ctx.fillStyle = '#fdf1e4'; ctx.fillRect(left + sx - half, top + sy - 7, half * 2, 12)
-  ctx.fillStyle = OUT; ctx.fillText(text, left + sx, top + sy + 2)
+  const half = Math.ceil(textWidth(text) / 2) + 5
+  ctx.fillStyle = OUT; ctx.fillRect(left + sx - half - 1, top + sy - 9, half * 2 + 2, 16)
+  ctx.fillStyle = '#fdf1e4'; ctx.fillRect(left + sx - half, top + sy - 8, half * 2, 14)
+  drawText(ctx, text, left + sx, top + sy - 4, OUT)
 }
