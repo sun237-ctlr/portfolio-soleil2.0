@@ -151,7 +151,7 @@ export const ui = {
       fail: 'L’envoi a échoué. Votre texte est conservé : réessayez ou écrivez-moi à ',
     },
     top: 'Haut de page',
-    game: { how: 'Fais défiler, ou utilise les flèches et le saut, pour parcourir mon histoire. Ramasse mes outils en chemin.', skip: 'Passer le jeu', more: 'Voir la fiche', items: 'Outils', stage: 'Étape', start: 'Départ', left: 'Reculer', right: 'Avancer', jump: 'Sauter', all: 'Bravo, tous les outils sont ramassés.' },
+    game: { play: 'Jouer', playSound: 'Jouer avec le son', sound: 'Son', how: 'Fais défiler, ou utilise les flèches et le saut, pour parcourir mon histoire. Ramasse mes outils en chemin.', skip: 'Passer le jeu', more: 'Voir la fiche', items: 'Outils', stage: 'Étape', start: 'Départ', left: 'Reculer', right: 'Avancer', jump: 'Sauter', all: 'Bravo, tous les outils sont ramassés.' },
   },
   en: {
     nav: { work: 'Work', skills: 'Skills', about: 'About', contact: 'Contact', certs: 'Certifications' },
@@ -182,6 +182,6 @@ export const ui = {
       fail: 'Sending failed. Your text is kept: try again or email me at ',
     },
     top: 'Back to top',
-    game: { how: 'Scroll, or use the arrows and jump, to walk through my story. Collect my tools on the way.', skip: 'Skip the game', more: 'Details', items: 'Tools', stage: 'Stage', start: 'Start', left: 'Move back', right: 'Move forward', jump: 'Jump', all: 'Well done, you collected every tool.' },
+    game: { play: 'Play', playSound: 'Play with sound', sound: 'Sound', how: 'Scroll, or use the arrows and jump, to walk through my story. Collect my tools on the way.', skip: 'Skip the game', more: 'Details', items: 'Tools', stage: 'Stage', start: 'Start', left: 'Move back', right: 'Move forward', jump: 'Jump', all: 'Well done, you collected every tool.' },
   },
 }

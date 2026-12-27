@@ -22,7 +22,15 @@
 .pad button:active { background: #d4a5a5; color: #2b1b1b; }
 .pad .jump { margin-left: auto; }
 .stage :focus-visible { outline: 3px solid #ffd9a0; }
-@media (max-width: 480px) { .card ul { display: none; } .card .pill { margin-top: .5rem; } .score { order: 3; } .card { top: 100px; max-height: calc(100% - 270px); font-size: .9rem; } }
-@media (max-height: 750px) { .card ul { display: none; } .card { padding: .7rem 1rem; font-size: .85rem; line-height: 1.4; } .card h2 { font-size: 1.15rem; margin-bottom: .3rem; } .card .pill { margin-top: .4rem; min-height: 36px; } .card-start h1 { font-size: 2rem; } }
-@media (scripting: none) { .game { height: auto; } .stage { position: static; height: auto; background: #2b1b1b; padding: 1rem; } .stage canvas, .pad, .hud { display: none; } .card { position: static; transform: none; margin: auto; max-height: none; } }
+button.pill { border: 0; cursor: pointer; }
+button.pill[aria-pressed='true'] { background: #d4a5a5; color: #2b1b1b; }
+.card-start { border-width: 4px; padding-block: 1.4rem; }
+.start { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: 1rem; }
+.play { display: inline-flex; align-items: center; gap: .5rem; min-height: 52px; padding: 0 2.2rem; border: 0; background: #ffd9a0; color: #2b1b1b; box-shadow: 0 5px 0 #a8794a; font: 700 1rem ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; animation: bob 1.4s ease-in-out infinite; }
+.play:active { transform: translateY(4px); box-shadow: 0 1px 0 #a8794a; animation: none; }
+.start .pill { min-height: 44px; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (max-width: 480px) { .sound span { display: none; } .sound { min-width: 44px; justify-content: center; padding: 0; } .card.card-start { max-height: calc(100% - 200px); } .card ul { display: none; } .card .pill { margin-top: .5rem; } .score { order: 3; } .card { top: 100px; max-height: calc(100% - 270px); font-size: .9rem; } }
+@media (max-height: 750px) { .card ul { display: none; } .card { padding: .7rem 1rem; font-size: .85rem; line-height: 1.4; } .card h2 { font-size: 1.15rem; margin-bottom: .3rem; } .card .pill { margin-top: .4rem; min-height: 36px; } .card-start h1 { font-size: 2rem; } .card-start { padding-block: .7rem; } .play { min-height: 44px; } }
+@media (scripting: none) { .start { display: none; } .game { height: auto; } .stage { position: static; height: auto; background: #2b1b1b; padding: 1rem; } .stage canvas, .pad, .hud { display: none; } .card { position: static; transform: none; margin: auto; max-height: none; } }
 @media print { .game { display: none; } }

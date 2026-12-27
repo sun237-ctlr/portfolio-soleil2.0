@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, Play, Volume2, VolumeX } from 'lucide-react'
 import { profile, projects, timeline, ui } from '../content'
 import { STEP, drawGround, drawSky } from './draw'
 import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } from './douala'
 import { drawHero, drawScene } from './sprites'
 import { DIALOGS, burst, drawBirds, drawBubble, drawParticles, drawPeople, npcX } from './life'
+import { createAudio } from './audio'
 import './game.css'
 
 const PX = 3 // pixels de défilement pour un pixel du jeu
@@ -36,6 +37,18 @@ export default function Game({ lang }) {
   const input = useRef({ dir: 0, jump: false })
   const [current, setCurrent] = useState(0)
   const [got, setGot] = useState(0)
+  const audio = useRef(null)
+  const [sound, setSound] = useState(false)
+
+  useEffect(() => () => { audio.current?.close() }, [])
+
+  // le son ne démarre qu'après un clic du visiteur
+  const toggleSound = () => {
+    if (sound) { audio.current?.close(); audio.current = null; setSound(false); return }
+    audio.current = createAudio()
+    audio.current?.resume()
+    setSound(Boolean(audio.current))
+  }
 
   useEffect(() => {
     const el = section.current
@@ -61,7 +74,8 @@ export default function Game({ lang }) {
       raf = requestAnimationFrame(frame)
       const dt = Math.min((now - (last || now)) / 16.67, 3)
       last = now
-      if (!playing()) return
+      if (!playing() || document.hidden) { audio.current?.pause(); return }
+      audio.current?.resume()
       tick += calm ? 0 : dt
       const ctl = input.current
       if (ctl.dir) window.scrollBy({ top: ctl.dir * 2.4 * PX * dt, behavior: 'instant' })
@@ -71,7 +85,7 @@ export default function Game({ lang }) {
       prev = pos
       if (Math.abs(moved) > 0.05) { facing = Math.sign(moved); walking = 8 } else walking = Math.max(0, walking - dt)
 
-      if (ctl.jump && y === 0) { vy = 6.2; if (!calm) burst(bits, 'dust', pos, h - (w < 400 ? 50 : 40) - 3) }
+      if (ctl.jump && y === 0) { vy = 6.2; audio.current?.play('jump'); if (!calm) burst(bits, 'dust', pos, h - (w < 400 ? 50 : 40) - 3) }
       ctl.jump = false
       y += vy * dt
       vy -= 0.34 * dt
@@ -103,7 +117,7 @@ export default function Game({ lang }) {
         if (taken.has(it.name)) continue
         const x = it.x - cam
         const iy = ground - (it.high ? 68 : 22) + Math.round(Math.sin(tick / 14 + it.x) * 2)
-        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); if (!calm) burst(bits, 'spark', it.x, iy); continue }
+        if (Math.abs(it.x - pos) < 14 && Math.abs(ground - y - 22 - iy) < 28) { taken.add(it.name); setGot(taken.size); audio.current?.play('collect'); if (!calm) burst(bits, 'spark', it.x, iy); continue }
         if (x < -30 || x > w + 30) continue
         const half = Math.ceil(ctx.measureText(it.name).width / 2) + 4
         ctx.fillStyle = '#2b1b1b'; ctx.fillRect(Math.round(x - half - 1), iy - 8, half * 2 + 2, 14)
@@ -118,9 +132,17 @@ export default function Game({ lang }) {
       // le personnage le plus proche parle
       const close = Math.round(pos / STEP)
       const speaker = Math.abs(pos - close * STEP) < 55 ? close : -1
-      if (speaker !== talk) { talk = speaker; since = 0 }
+      if (speaker !== talk) {
+        talk = speaker; since = 0
+        if (talk === list.length - 1) audio.current?.play('win')
+      }
+      // petit bip pendant que la bulle s'écrit
+      if (talk >= 0 && !calm) {
+        const before = Math.floor(since * 0.7), after = Math.floor((since + dt) * 0.7)
+        if (Math.floor(after / 4) > Math.floor(before / 4) && after <= DIALOGS[talk][lang].length) audio.current?.play('talk')
+      }
       since += dt
-      if (talk >= 0) drawBubble(ctx, w, ground, npcX(talk) - cam, DIALOGS[talk][lang], calm ? 999 : Math.floor(since * 0.7))
+      if (talk >= 0 && !(talk === 0 && w < 400)) drawBubble(ctx, w, ground, npcX(talk) - cam, DIALOGS[talk][lang], calm ? 999 : Math.floor(since * 0.7))
 
       const near = Math.round(pos / STEP)
       if (near !== station) { station = near; setCurrent(near) }
@@ -177,13 +199,20 @@ export default function Game({ lang }) {
             ))}
           </ol>
           <span className="score">{t.items} {got}/{ITEMS.length}</span>
+          <button className="pill sound" onClick={toggleSound} aria-pressed={sound} aria-label={t.sound}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />} <span>{t.sound}</span></button>
           <a className="pill" href="#work">{t.skip} <ChevronsDown size={15} /></a>
         </div>
 
         <div className={s.start ? 'card card-start' : 'card'} aria-live="polite">
           <h1 className={s.start ? '' : 'sr'}>{profile.name}<span>{ui[lang].role}</span></h1>
           {s.start ? (
-            <p>{t.how}</p>
+            <>
+              <p>{t.how}</p>
+              <div className="start">
+                <button className="play" onClick={() => goTo(1)}><Play size={18} fill="currentColor" /> {t.play}</button>
+                <button className="pill" onClick={() => { if (!sound) toggleSound(); goTo(1) }}><Volume2 size={15} /> {t.playSound}</button>
+              </div>
+            </>
           ) : (
             <>
               <p className="kicker">{s.label}</p>
