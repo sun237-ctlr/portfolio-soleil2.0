@@ -2,26 +2,23 @@
 import { STEP } from './draw'
 import { at, glow, nightAt, sunPlace } from './light'
 import { moto, palm, taxi } from './props'
+import { BANK_W, CITY_H, CITY_W, bank, city, cloud } from './backdrop'
 
 const wrap = (v, size) => ((v % size) + size) % size
 const box = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
 
-const CLOUD = [[0, '#f4c3b0'], [0.2, '#fbf1ea'], [0.44, '#fbeade'], [0.6, '#ffb08a'], [0.7, '#e8697a'], [0.8, '#6a4a7a'], [1, '#34335c']]
-const BELLY = [[0, '#b98598'], [0.2, '#cfd3e0'], [0.44, '#d9c5c8'], [0.6, '#b8607e'], [0.7, '#7a3a68'], [0.8, '#3c2e58'], [1, '#22234a']]
-
 export function drawClouds(ctx, w, h, cam, tick, p) {
-  const top = at(CLOUD, p), belly = at(BELLY, p)
-  ctx.globalAlpha = 0.85 - nightAt(p) * 0.45
+  ctx.globalAlpha = 0.92 - nightAt(p) * 0.45
   for (let i = 0; i < 7; i++) {
-    const x = wrap(i * 173 - cam * 0.05 - tick * (0.05 + (i % 3) * 0.02), w + 130) - 65
-    const y = 26 + ((i * 47) % Math.max(40, Math.round(h * 0.3)))
-    box(ctx, top, x, y, 46, 8); box(ctx, top, x + 8, y - 5, 24, 5); box(ctx, top, x + 15, y - 9, 12, 4); box(ctx, top, x + 30, y - 3, 12, 3)
-    box(ctx, belly, x + 3, y + 8, 40, 2); box(ctx, belly, x + 9, y + 10, 24, 1)
+    const size = 0.55 + (i % 3) * 0.22
+    const x = wrap(i * 173 - cam * 0.05 - tick * (0.05 + (i % 3) * 0.02), w + 190) - 95
+    const y = 18 + ((i * 47) % Math.max(40, Math.round(h * 0.3)))
+    ctx.drawImage(cloud(i % 4, p), Math.round(x * 2) / 2, y, Math.round(92 * size), Math.round(36 * size))
   }
   ctx.globalAlpha = 1
 }
 
-const CITY = [[0, '#6a4a70'], [0.2, '#77859f'], [0.44, '#7d829a'], [0.6, '#76426a'], [0.7, '#4c2a57'], [0.8, '#2a2246'], [1, '#1a1a38']]
+const DEEP = [[0, '#4e3a60'], [0.2, '#3f6680'], [0.44, '#466c82'], [0.6, '#6a3c5e'], [0.7, '#46264e'], [0.8, '#1a1a3c'], [1, '#0b1028']]
 const WATER = [[0, '#8a6a8c'], [0.2, '#5f8fa8'], [0.44, '#6590a4'], [0.6, '#a85f78'], [0.7, '#7a3d6a'], [0.8, '#2c2a55'], [1, '#141a3a']]
 const SHINE = [[0, '#f6c4a8'], [0.2, '#c6e0e6'], [0.44, '#e8e0d0'], [0.6, '#ffc078'], [0.7, '#ff8a62'], [0.8, '#8a6a9a'], [1, '#5a6298']]
 
@@ -29,33 +26,26 @@ const SHINE = [[0, '#f6c4a8'], [0.2, '#c6e0e6'], [0.44, '#e8e0d0'], [0.6, '#ffc0
 export function drawWouri(ctx, w, h, ground, cam, tick, p) {
   const water = ground - 50
   const night = nightAt(p)
-  const city = at(CITY, p)
-  const towers = []
-  for (let i = Math.floor((cam * 0.1) / 26) - 1; i * 26 - cam * 0.1 < w + 26; i++) {
-    const n = Math.abs((i * 7349) % 101)
-    const x = i * 26 - cam * 0.1
-    const tall = 18 + (n % 34)
-    towers.push([x, tall, n])
-    box(ctx, city, x, water - tall, 21, tall)
-    for (let y = 5; y < tall - 4; y += 7) for (let dx = 3; dx < 18; dx += 6) {
-      if ((n + y + dx) % 3) continue
-      box(ctx, night > ((n + dx) % 10) / 10 ? '#ffd27a' : 'rgba(255,255,255,.18)', x + dx, water - tall + y, 2, 3)
-    }
-  }
-  box(ctx, at(WATER, p), 0, water, w, 34)
-  // reflets de la ville, qui ondulent
-  ctx.globalAlpha = 0.45
-  for (const [x, tall, n] of towers) for (let y = 2; y < Math.min(tall * 0.6, 32); y += 3) {
-    const wave = Math.sin(tick / 14 + y * 0.9 + n) * 2
-    box(ctx, city, x + wave, water + y, 21 - (y % 2) * 3, 2)
-    if (night > 0.3 && (n + y) % 4 === 0) box(ctx, '#ffd27a', x + wave + 4 + (n % 11), water + y, 3, 1)
+  const town = city(p, night)
+  const off = wrap(cam * 0.1, CITY_W)
+  for (let x = -off; x < w; x += CITY_W) ctx.drawImage(town, x, water - CITY_H, CITY_W, CITY_H)
+  // le fleuve, plus clair au loin
+  const tone = ctx.createLinearGradient(0, water, 0, water + 34)
+  tone.addColorStop(0, at(SHINE, p)); tone.addColorStop(0.12, at(WATER, p)); tone.addColorStop(1, at(DEEP, p))
+  box(ctx, tone, 0, water, w, 34)
+  // reflets de la ville, qui ondulent : des tranches de l'image, renversées et décalées
+  ctx.globalAlpha = 0.32
+  for (let y = 0; y < 30; y += 1.5) {
+    const wave = Math.round((Math.sin(tick / 14 + y * 0.8) * (0.5 + y / 14)) * 2) / 2
+    for (let x = -off; x < w; x += CITY_W) ctx.drawImage(town, 0, (CITY_H - y * 2 - 2) * 2, CITY_W * 2, 3, x + wave, water + y + 1, CITY_W, 1)
   }
   ctx.globalAlpha = 1
   // rides brillantes
   const shine = at(SHINE, p)
   for (let i = 0; i < 46; i++) {
     const x = wrap(i * 67 - cam * 0.2 + Math.sin((tick + i * 30) / 40) * 6, w + 20) - 10
-    box(ctx, shine, x, water + 3 + ((i * 11) % 29), 3 + (i % 8), 1)
+    box(ctx, shine, x, water + 3 + ((i * 11) % 29), 3 + (i % 8), 0.5)
+    box(ctx, shine, x + 2, water + 4 + ((i * 11) % 29), 1 + (i % 4), 0.5)
   }
   // traînée du soleil (ou de la lune) sur le Wouri
   const sun = sunPlace(w, h, ground, p)
@@ -73,40 +63,50 @@ export function drawWouri(ctx, w, h, ground, cam, tick, p) {
   column(sun.x, sun.color, low * 1.2)
   column(Math.round(w * (0.68 + Math.min(1, Math.max(0, (p - 0.73) / 0.27)) * 0.12)), '#dfe4ff', moon * 0.75)
   if (low > 0.3) glow(ctx, sun.x, water + 12, 46, 20, '255,150,80', (low - 0.3) * 0.7)
-  // tablier, piles et lampadaires du pont
+  // le pont : arches, piles en pierre, garde-corps et lampadaires
   const dim = night > 0.5
   const deck = water - 6
-  const off = wrap(cam * 0.25, 64)
-  for (let x = -off; x < w + 64; x += 64) {
-    box(ctx, dim ? '#4b4660' : '#b9aaa4', x + 26, deck + 6, 8, 30)
-    box(ctx, dim ? '#37334a' : '#968784', x + 31, deck + 6, 3, 30)
-    box(ctx, dim ? '#4b4660' : '#b9aaa4', x + 20, deck + 6, 20, 4)
-    box(ctx, dim ? '#6a6580' : '#cfc2ba', x + 62, deck - 18, 2, 18)
-    box(ctx, night > 0.1 ? '#fff0c4' : '#efe4da', x + 59, deck - 20, 8, 3)
+  const stone = dim ? '#4b4660' : '#bfb0a8', under = dim ? '#37334a' : '#918280', top = dim ? '#6a6580' : '#dccfc6'
+  const span = wrap(cam * 0.25, 64)
+  for (let x = -span - 64; x < w + 64; x += 64) {
+    // voûte entre deux piles
+    for (let k = 0; k <= 32; k += 1) {
+      const rise = Math.round((1 - Math.sqrt(Math.max(0, 1 - ((k - 16) / 17) ** 2))) * 22) / 2
+      box(ctx, under, x + 34 + k * 1.75, deck + 6, 2, 1 + rise)
+    }
+    box(ctx, stone, x + 24, deck + 6, 10, 28); box(ctx, top, x + 24, deck + 6, 1.5, 28); box(ctx, under, x + 30.5, deck + 6, 3.5, 28)
+    for (let y = 12; y < 32; y += 6) box(ctx, under, x + 24, deck + y, 10, 0.5)
+    box(ctx, stone, x + 22, deck + 30, 14, 3); box(ctx, top, x + 22, deck + 30, 14, 0.5)
+    box(ctx, under, x + 62.5, deck - 18, 1.5, 18); box(ctx, under, x + 59, deck - 19, 9, 1)
+    box(ctx, night > 0.1 ? '#fff0c4' : '#efe4da', x + 58, deck - 18.5, 3, 2.5); box(ctx, night > 0.1 ? '#fff0c4' : '#efe4da', x + 66, deck - 18.5, 3, 2.5)
     if (night > 0.1) {
-      glow(ctx, x + 63, deck - 18, 12, 12, '255,214,140', night)
-      for (let y = 8; y < 34; y += 4) box(ctx, `rgba(255,214,140,${(night * (1 - y / 40)).toFixed(2)})`, x + 61 + Math.sin(tick / 8 + y) * 2, water + y, 4, 1)
+      glow(ctx, x + 63.5, deck - 17, 13, 12, '255,214,140', night)
+      for (let y = 8; y < 34; y += 3) box(ctx, `rgba(255,214,140,${(night * (1 - y / 40)).toFixed(2)})`, x + 61 + Math.sin(tick / 8 + y) * 2, water + y, 4, 0.5)
     }
   }
-  box(ctx, dim ? '#6a6580' : '#d8ccc4', 0, deck, w, 3); box(ctx, dim ? '#37334a' : '#8f807d', 0, deck + 3, w, 4)
-  for (let x = -wrap(cam * 0.25, 8); x < w; x += 8) box(ctx, dim ? '#6a6580' : '#cfc2ba', x, deck - 4, 1, 4)
-  // une pirogue
+  box(ctx, top, 0, deck, w, 1.5); box(ctx, stone, 0, deck + 1.5, w, 2); box(ctx, under, 0, deck + 3.5, w, 3); box(ctx, 'rgba(0,0,0,.25)', 0, deck + 6.5, w, 1)
+  for (let x = -wrap(cam * 0.25, 6); x < w; x += 6) box(ctx, stone, x, deck - 4, 0.5, 4)
+  box(ctx, top, 0, deck - 4.5, w, 1); box(ctx, stone, 0, deck - 2, w, 0.5)
+  // une pirogue et son pêcheur
   const px = wrap(420 - cam * 0.3 + tick * 0.15, w + 300) - 60
-  const py = water + 24 + Math.round(Math.sin(tick / 30))
-  box(ctx, '#2e1c22', px, py, 34, 3); box(ctx, '#2e1c22', px + 4, py + 3, 26, 2); box(ctx, '#24151c', px + 15, py - 9, 5, 9); box(ctx, '#d4a5a5', px + 14, py - 12, 7, 4); box(ctx, '#2e1c22', px + 22, py - 12, 2, 16)
+  const py = water + 24 + Math.round(Math.sin(tick / 30) * 2) / 2
+  const row = Math.round(Math.sin(tick / 22) * 4) / 2
+  for (let k = 0; k < 5; k++) box(ctx, k ? '#2e1c22' : '#8a5a4a', px + k * 1.5, py + k, 36 - k * 3, 1)
+  box(ctx, '#24151c', px - 2, py - 1.5, 3, 2); box(ctx, '#24151c', px + 35, py - 1.5, 3, 2)
+  box(ctx, '#24151c', px + 14.5, py - 8, 5, 8); box(ctx, '#c4646a', px + 15, py - 7.5, 4, 5); box(ctx, '#94603f', px + 15.5, py - 11.5, 3.5, 3.5); box(ctx, '#e8c372', px + 12.5, py - 12.5, 9.5, 1.5); box(ctx, '#e8c372', px + 14.5, py - 14, 5.5, 1.5)
+  for (let k = 0; k < 16; k++) box(ctx, '#6b4a32', px + 18 + k * 0.5 + (row * k) / 8, py - 7 + k * 0.8, 1, 1)
+  box(ctx, 'rgba(255,255,255,.35)', px - 8, py + 5, 14, 0.5); box(ctx, 'rgba(255,255,255,.25)', px + 28, py + 6, 16, 0.5)
   if (night > 0.2) glow(ctx, px + 4, py - 3, 10, 10, '255,200,120', night)
 }
 
 // berge végétale, sans rayures : blocs jointifs
 // pas de berge à partir de `stop` : le quai s'ouvre sur le fleuve
 export function drawBank(ctx, w, ground, cam, stop = w) {
-  const off = wrap(cam * 0.55, 6)
-  const first = Math.floor((cam * 0.55) / 6)
-  for (let i = -1; i * 6 - off < Math.min(w + 6, stop); i++) {
-    const k = i + first
-    const tall = 14 + Math.round(Math.sin(k / 4) * 4 + Math.sin(k / 1.7) * 3)
-    box(ctx, '#4f6248', i * 6 - off, ground - tall, 6, tall)
-    box(ctx, '#66805a', i * 6 - off, ground - tall, 6, 3)
+  const off = wrap(cam * 0.55, BANK_W)
+  const img = bank()
+  for (let x = -off; x < Math.min(w, stop); x += BANK_W) {
+    const wide = Math.min(BANK_W, stop - x)
+    if (wide > 0) ctx.drawImage(img, 0, 0, wide * 2, 60, x, ground - 25, wide, 30)
   }
 }
 

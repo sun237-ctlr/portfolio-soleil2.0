@@ -2,6 +2,7 @@
 import { STEP } from './draw'
 import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, pupil, shop, solar, tower, tree, wall } from './props'
 import { drawText } from './font'
+import { floorTile } from './backdrop'
 import { glow } from './light'
 
 const centre = (i) => i * STEP + 46
@@ -123,15 +124,9 @@ export function drawFloor(ctx, w, h, ground, cam) {
   for (let i = -1; i <= PROPS.length; i++) {
     const left = Math.round(centre(i) - STEP / 2 - cam)
     if (left > w || left + STEP < 0) continue
-    const [edge, shine, soil, detail, kind] = FLOORS[Math.min(FLOORS.length - 1, Math.max(0, i))]
-    rect(ctx, soil, left, ground, STEP, h - ground)
-    rect(ctx, edge, left, ground, STEP, 5); rect(ctx, shine, left, ground, STEP, 1); rect(ctx, 'rgba(0,0,0,.3)', left, ground + 5, STEP, 2)
-    for (let y = ground + 11, row = 0; y < h; y += 9, row++) {
-      if (kind === 'planks') { rect(ctx, detail, left, y, STEP, 1); for (let x = (row % 2) * 17; x < STEP; x += 34) rect(ctx, detail, left + x, y - 8, 1, 8) }
-      else if (kind === 'tiles') { rect(ctx, detail, left, y, STEP, 1); for (let x = (row % 2) * 10; x < STEP; x += 20) rect(ctx, detail, left + x, y - 8, 1, 8) }
-      else if (kind === 'grid') { for (let x = 0; x < STEP; x += 6) rect(ctx, detail, left + x, y - 6, 3, 5) }
-      else for (let x = (row * 13) % 23; x < STEP - 6; x += 23) { rect(ctx, detail, left + x, y - 4 + ((x * 7) % 3), 5, 3) }
-    }
+    const zone = Math.min(FLOORS.length - 1, Math.max(0, i))
+    const tall = Math.min(56, h - ground)
+    ctx.drawImage(floorTile(zone, STEP, FLOORS[zone]), 0, 0, STEP * 2, tall * 2, left, ground, STEP, tall)
     if (i === 0) for (let x = 6; x < STEP; x += 24) { rect(ctx, '#9caf88', left + x, ground - 3, 1, 3); rect(ctx, '#9caf88', left + x + 2, ground - 2, 1, 2); if (x % 72 === 6) { rect(ctx, INK, left + x + 9, ground - 6, 1, 6); rect(ctx, '#f0c2c2', left + x + 8, ground - 8, 3, 3) } }
   }
 }

@@ -1,6 +1,7 @@
 // Lumière et profondeur : ciel, soleil, lune, montagne, ombres du soir, halos et premier plan.
 import { STEP } from './draw'
 import { lamp } from './props'
+import { HILLS_W, MOUNT_W, hills, mountain } from './backdrop'
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -24,7 +25,6 @@ const TOP = [[0, '#2f2858'], [0.2, '#5f97c4'], [0.44, '#5b8fc0'], [0.6, '#53508f
 const MID = [[0, '#8a5f80'], [0.2, '#9cc3d4'], [0.44, '#a9c2cc'], [0.6, '#e07a6a'], [0.7, '#a8476e'], [0.8, '#46305f'], [0.9, '#191a3d'], [1, '#191a3d']]
 const LOW = [[0, '#f2b08c'], [0.2, '#f6dfc4'], [0.44, '#f5d0a8'], [0.6, '#ffc36b'], [0.7, '#ff8a55'], [0.8, '#a85668'], [0.9, '#3a355f'], [1, '#3a355f']]
 const SUN = [[0, '#ffc08a'], [0.2, '#fff1c4'], [0.44, '#ffe3a0'], [0.6, '#ffb45c'], [0.7, '#ff6a45'], [1, '#ff6a45']]
-const HILL = [[0, '#7d5a80'], [0.2, '#86a3b8'], [0.44, '#8a9fb2'], [0.6, '#a5607c'], [0.7, '#6d3a68'], [0.8, '#33274e'], [0.9, '#17173a'], [1, '#17173a']]
 // voile posé sur la rue et les bâtiments
 const SHADE = [[0, [110, 50, 100, 0.16]], [0.2, [110, 50, 100, 0]], [0.44, [255, 150, 70, 0]], [0.6, [255, 110, 50, 0.16]], [0.72, [110, 35, 95, 0.3]], [0.86, [16, 18, 58, 0.5]], [1, [16, 18, 58, 0.5]]]
 
@@ -109,12 +109,9 @@ export function drawSky(ctx, w, h, ground, p, tick) {
 export function drawMountain(ctx, w, ground, cam, p) {
   const base = ground - 50
   const center = w * 0.72 - cam * 0.03
-  ctx.fillStyle = at(HILL, p)
-  for (let x = 0; x < w; x += 3) {
-    const d = x - center
-    const tall = Math.round(20 + Math.max(0, 62 - Math.abs(d) * 0.3) + Math.max(0, 34 - Math.abs(d + 260) * 0.25) + Math.sin((x + cam * 0.03) / 23) * 3)
-    ctx.fillRect(x, base - tall, 3, tall)
-  }
+  ctx.drawImage(mountain(p), Math.round((center - MOUNT_W / 2) * 2) / 2, base - 120, MOUNT_W, 120)
+  const range = hills(p)
+  for (let x = -wrap(cam * 0.06, HILLS_W); x < w; x += HILLS_W) ctx.drawImage(range, Math.round(x * 2) / 2, base - 40, HILLS_W, 40)
 }
 
 export const shadeAt = (p) => at(SHADE, p)
