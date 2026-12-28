@@ -1,7 +1,7 @@
 // Les passants : ils traversent la ville derrière Soleil et les habitants.
 import { sprite } from './sprites'
 import { paintWalker } from './people'
-import { tinted } from './tint'
+import { rim, tinted } from './tint'
 
 const wrap = (v, size) => ((v % size) + size) % size
 
@@ -16,6 +16,6 @@ export function drawWalkers(ctx, w, ground, cam, tick, progress = 0) {
     if (x < -30 || x > w + 30) continue
     const img = walker(kind, tick ? Math.floor(tick / (kind === 2 ? 9 : 14)) % 2 : 0)
     ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.fillRect(x - 8, ground - 1, 16, 3)
-    ctx.save(); ctx.translate(x, ground - 55); if (speed < 0) ctx.scale(-1, 1); ctx.drawImage(tinted(img, progress), -14, 0, 28, 56); ctx.restore()
+    ctx.save(); ctx.translate(x, ground - 55); if (speed < 0) ctx.scale(-1, 1); ctx.drawImage(tinted(rim(img, speed < 0), progress), -14, 0, 28, 56); ctx.restore()
   }
 }

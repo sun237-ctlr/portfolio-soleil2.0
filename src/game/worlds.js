@@ -2,6 +2,7 @@
 import { STEP } from './draw'
 import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, pupil, shop, solar, tower, tree, wall } from './props'
 import { drawText } from './font'
+import { rim } from './tint'
 import { floorTile } from './backdrop'
 import { glow } from './light'
 
@@ -13,7 +14,7 @@ const INK = '#24151c'
 const put = (ctx, img, x, ground, lift = 0) => {
   const w = img.width / 2, h = img.height / 2
   if (!lift) { ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.fillRect(Math.round(x - w * 0.4), ground - 1, Math.round(w * 0.8), 2) }
-  ctx.drawImage(img, Math.round(x - w / 2), ground - h - lift + 1, w, h)
+  ctx.drawImage(rim(img), Math.round(x - w / 2), ground - h - lift + 1, w, h)
 }
 const label = (ctx, text, x, y, bg, fg) => {
   const half = text.length * 3 + 3

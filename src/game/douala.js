@@ -2,6 +2,7 @@
 import { STEP } from './draw'
 import { at, glow, nightAt, sunPlace } from './light'
 import { moto, palm, taxi } from './props'
+import { rim } from './tint'
 import { BANK_W, CITY_H, CITY_W, bank, city, cloud } from './backdrop'
 
 const wrap = (v, size) => ((v % size) + size) % size
@@ -114,7 +115,7 @@ export function drawBank(ctx, w, ground, cam, stop = w) {
 export function drawStreet(ctx, w, ground, cam) {
   for (const i of [4, 7]) {
     const p = i * STEP + 196 - cam
-    if (p > -80 && p < w + 80) ctx.drawImage(palm(), Math.round(p) - 36, ground - 109, 72, 110)
+    if (p > -80 && p < w + 80) ctx.drawImage(rim(palm()), Math.round(p) - 36, ground - 109, 72, 110)
   }
 }
 
@@ -122,9 +123,9 @@ export function drawStreet(ctx, w, ground, cam) {
 export function drawTraffic(ctx, w, ground, cam, tick) {
   if (!tick) return [] // mouvement réduit : pas de véhicules qui passent
   const m = wrap(tick * 1.5 - cam * 0.4, w + 420) - 60
-  ctx.drawImage(moto(), Math.round(m), ground - 43 + (Math.floor(tick / 6) % 2), 46, 44)
+  ctx.drawImage(rim(moto()), Math.round(m), ground - 43 + (Math.floor(tick / 6) % 2), 46, 44)
   const t = w + 60 - wrap(tick * 1.1 + 260 + cam * 0.4, w + 640)
-  ctx.save(); ctx.translate(Math.round(t), ground - 35); ctx.scale(-1, 1); ctx.drawImage(taxi(), -76, 0, 76, 36); ctx.restore()
+  ctx.save(); ctx.translate(Math.round(t), ground - 35); ctx.scale(-1, 1); ctx.drawImage(rim(taxi(), true), -76, 0, 76, 36); ctx.restore()
   return [[m + 40, ground - 17, 1], [t + 6, ground - 15, -1]]
 }
 

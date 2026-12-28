@@ -11,6 +11,7 @@ import { drawBank, drawClouds, drawRain, drawStreet, drawTraffic, drawWouri } fr
 import { drawHero, drawScene, lightScene } from './sprites'
 import { DIALOGS, burst, drawBirds, drawMarker, drawParticles, drawPeople, npcX } from './life'
 import { MiniMap, Talk } from './Hud'
+import { setSun } from './tint'
 import { drawText, textWidth } from './font'
 import { createAudio } from './audio'
 import './game.css'
@@ -141,6 +142,7 @@ export default function Game({ lang }) {
       if (running && y === 0 && !calm && Math.floor(tick / 9) !== Math.floor((tick - dt) / 9)) burst(bits, 'dust', pos - facing * 12, ground - 2)
       wasAir = y > 0
       const night = nightAt(progress)
+      setSun(progress)
       // à l'arrivée, Soleil et l'habitant se saluent
       const stop = Math.round(pos / STEP)
       const greeting = !calm && idle > 8 && idle < 100 && Math.abs(pos - stop * STEP) < 55

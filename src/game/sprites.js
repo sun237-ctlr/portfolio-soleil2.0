@@ -3,6 +3,8 @@ import { drawText, textWidth } from './font'
 import { paintHero } from './hero'
 import { WINDOWS, paintBuilding } from './buildings'
 import { glow } from './light'
+import { relief } from './relief'
+import { rim } from './tint'
 
 const OUT = '#24151c'
 const cache = new Map()
@@ -16,11 +18,20 @@ export function sprite(key, w, h, paint) {
   const g = c.getContext('2d', { willReadFrequently: true })
   const r = (color, x, y, rw = 1, rh = 1) => { g.fillStyle = color; g.fillRect(x, y, rw, rh) }
   paint(r)
-  // contour automatique d'un pixel autour de la silhouette
-  const a = g.getImageData(0, 0, w, h).data
-  const full = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (!full(x, y) && (full(x - 1, y) || full(x + 1, y) || full(x, y - 1) || full(x, y + 1))) r(OUT, x, y)
+  // silhouette gardée de côté (pour le liseré de lumière), puis volume et contour
+  c.core = document.createElement('canvas')
+  c.core.width = w
+  c.core.height = h
+  c.core.getContext('2d').drawImage(c, 0, 0)
+  relief(g, w, h, /^(hero|npc|walker)/.test(key))
+  // les grands bâtiments : plus clairs en haut à gauche, plus sombres en bas à droite
+  if (w >= 300) {
+    const sweep = g.createLinearGradient(0, 0, w, h)
+    sweep.addColorStop(0, 'rgba(255,228,190,.16)'); sweep.addColorStop(0.5, 'rgba(255,228,190,0)'); sweep.addColorStop(1, 'rgba(46,24,78,.24)')
+    g.globalCompositeOperation = 'source-atop'
+    g.fillStyle = sweep
+    g.fillRect(0, 0, w, h)
+    g.globalCompositeOperation = 'source-over'
   }
   cache.set(key, c)
   return c
@@ -63,7 +74,7 @@ export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, lan
     ctx.save()
     ctx.translate(Math.round(x), Math.round(ground - lift) + 1)
     ctx.scale((facing < 0 ? -1 : 1) * sx, sy)
-    ctx.drawImage(img, -16, -47, 32, 48)
+    ctx.drawImage(rim(img, facing < 0), -16, -47, 32, 48)
     ctx.restore()
   }
 }
@@ -118,7 +129,7 @@ export function drawScene(ctx, name, x, ground, tick, lit) {
   const left = Math.round(x) - 76, top = ground - 180
   ctx.fillStyle = 'rgba(20,10,20,.28)'
   ctx.fillRect(left + 18, ground - 2, 128, 4)
-  ctx.drawImage(sprite(`${name}-${lit}`, 328, 360, (r) => paintBuilding(name, r, lit)), left, top, 164, 180)
+  ctx.drawImage(rim(sprite(`${name}-${lit}`, 328, 360, (r) => paintBuilding(name, r, lit))), left, top, 164, 180)
   LIVE[name]?.(ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
   drawSign(ctx, name, left, top)
 }

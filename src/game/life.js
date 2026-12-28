@@ -2,7 +2,7 @@
 import { STEP } from './draw'
 import { sprite } from './sprites'
 import { paintResident } from './people'
-import { tinted } from './tint'
+import { rim, tinted } from './tint'
 
 // Une réplique par étape, dans l'ordre du parcours. MODIFIEZ-LES ICI.
 export const DIALOGS = [
@@ -31,7 +31,7 @@ export function drawPeople(ctx, w, ground, cam, tick, waving = -1, progress = 0)
     const pose = i === waving ? `wave${Math.floor(tick / 10) % 2}` : (tick + i * 47) % 200 > 130 ? 'act' : 'idle'
     ctx.fillStyle = 'rgba(20,10,20,.28)'
     ctx.fillRect(Math.round(x) - 8, ground - 1, 16, 3)
-    ctx.drawImage(tinted(person(i, pose), progress), Math.round(x) - 12, ground - 44 + bob, 24, 44)
+    ctx.drawImage(tinted(rim(person(i, pose)), progress), Math.round(x) - 12, ground - 44 + bob, 24, 44)
   })
 }
 
