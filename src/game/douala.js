@@ -1,7 +1,7 @@
 // Décor de Douala : ciel chargé, ville au loin, pont sur le Wouri, palmiers, étals, motos et taxis jaunes.
 import { STEP } from './draw'
 import { at, glow, nightAt, sunPlace } from './light'
-import { sprite } from './sprites'
+import { moto, palm, taxi } from './props'
 
 const wrap = (v, size) => ((v % size) + size) % size
 const box = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
@@ -110,43 +110,11 @@ export function drawBank(ctx, w, ground, cam, stop = w) {
   }
 }
 
-const palm = () => sprite('palm', 72, 110, (r) => {
-  for (let y = 30; y < 109; y++) {
-    const x = 33 + Math.round(Math.sin((y - 30) / 34) * 5)
-    r(y % 7 < 2 ? '#5e3f36' : '#8a6248', x, y, 6, 1); r('#a67c5b', x, y, 2, 1)
-  }
-  for (const [dir, rise, len] of [[-1, 12, 32], [1, 12, 32], [-1, -2, 30], [1, -2, 30], [-1, 22, 20], [1, 22, 20]]) {
-    for (let i = 0; i < len; i++) {
-      const t = i / len
-      const x = 37 + dir * i
-      const y = Math.round(32 - Math.sin(t * Math.PI * 0.75) * rise + t * t * 14)
-      r('#55693f', x, y, 1, 4); r('#7f9c62', x, y, 1, 2)
-      if (i % 3 === 0) r('#55693f', x, y + 4, 1, Math.round(5 * (1 - t)) + 1)
-    }
-  }
-  r('#6b4a32', 33, 33, 5, 5); r('#6b4a32', 39, 34, 5, 5)
-})
-
-const wheel = (r, x, y) => { r('#1b141c', x + 2, y, 5, 9); r('#1b141c', x, y + 2, 9, 5); r('#9a8a94', x + 3, y + 3, 3, 3) }
-
-const moto = () => sprite('moto', 46, 44, (r) => {
-  wheel(r, 4, 33); wheel(r, 32, 33)
-  r('#8b4b52', 11, 30, 22, 5); r('#c4646a', 24, 26, 10, 6); r('#2b2028', 12, 27, 13, 3); r('#9a8a94', 34, 22, 2, 14); r('#2b2028', 31, 21, 7, 2); r('#fff0c4', 37, 25, 3, 3)
-  r('#453d5e', 19, 20, 9, 7); r('#453d5e', 26, 24, 4, 10); r('#e8c372', 18, 10, 9, 11); r('#76482f', 26, 13, 7, 3); r('#94603f', 20, 4, 6, 6); r('#55693f', 19, 1, 8, 4)
-})
-
-const taxi = () => sprite('taxi', 76, 36, (r) => {
-  r('#eab83e', 4, 15, 68, 13); r('#eab83e', 17, 5, 38, 11); r('#f7d46a', 19, 5, 34, 2); r('#c4922c', 4, 25, 68, 3)
-  r('#bfe0ea', 21, 8, 14, 8); r('#bfe0ea', 38, 8, 14, 8); r('#76482f', 27, 10, 5, 6); r('#fdf8f2', 31, 1, 12, 4); r('#2b2028', 34, 2, 6, 2)
-  r('#fff0c4', 68, 18, 4, 4); r('#c4646a', 4, 18, 3, 4); r('#2b2028', 36, 17, 1, 9)
-  wheel(r, 12, 25); wheel(r, 54, 25)
-})
-
 // quelques palmiers entre deux mondes
 export function drawStreet(ctx, w, ground, cam) {
   for (const i of [4, 7]) {
     const p = i * STEP + 196 - cam
-    if (p > -80 && p < w + 80) ctx.drawImage(palm(), Math.round(p) - 36, ground - 109)
+    if (p > -80 && p < w + 80) ctx.drawImage(palm(), Math.round(p) - 36, ground - 109, 72, 110)
   }
 }
 
@@ -154,9 +122,9 @@ export function drawStreet(ctx, w, ground, cam) {
 export function drawTraffic(ctx, w, ground, cam, tick) {
   if (!tick) return [] // mouvement réduit : pas de véhicules qui passent
   const m = wrap(tick * 1.5 - cam * 0.4, w + 420) - 60
-  ctx.drawImage(moto(), Math.round(m), ground - 43 + (Math.floor(tick / 6) % 2))
+  ctx.drawImage(moto(), Math.round(m), ground - 43 + (Math.floor(tick / 6) % 2), 46, 44)
   const t = w + 60 - wrap(tick * 1.1 + 260 + cam * 0.4, w + 640)
-  ctx.save(); ctx.translate(Math.round(t), ground - 35); ctx.scale(-1, 1); ctx.drawImage(taxi(), -76, 0); ctx.restore()
+  ctx.save(); ctx.translate(Math.round(t), ground - 35); ctx.scale(-1, 1); ctx.drawImage(taxi(), -76, 0, 76, 36); ctx.restore()
   return [[m + 40, ground - 17, 1], [t + 6, ground - 15, -1]]
 }
 

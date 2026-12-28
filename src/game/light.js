@@ -1,5 +1,6 @@
 // Lumière et profondeur : ciel, soleil, lune, montagne, ombres du soir, halos et premier plan.
 import { STEP } from './draw'
+import { lamp } from './props'
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -134,11 +135,7 @@ const eachLamp = (w, cam, fn) => {
 }
 
 export function drawLamps(ctx, w, ground, cam) {
-  eachLamp(w, cam, (x) => {
-    ctx.fillStyle = '#24151c'; ctx.fillRect(x - 1, ground - 86, 4, 86); ctx.fillRect(x - 3, ground - 4, 8, 4); ctx.fillRect(x, ground - 86, 14, 3); ctx.fillRect(x + 9, ground - 84, 9, 5)
-    ctx.fillStyle = '#6b5a66'; ctx.fillRect(x, ground - 85, 1, 81)
-    ctx.fillStyle = '#efe4da'; ctx.fillRect(x + 10, ground - 80, 7, 2)
-  })
+  eachLamp(w, cam, (x) => ctx.drawImage(lamp(), x - 4, ground - 89, 24, 90))
 }
 
 export function lampLight(ctx, w, ground, cam, night) {

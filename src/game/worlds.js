@@ -1,124 +1,19 @@
 // Un monde par étape : son sol, ses objets et ses lumières. Zone i = STEP de large, centrée sur le bâtiment.
 import { STEP } from './draw'
-import { sprite } from './sprites'
+import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, pupil, shop, solar, tower, tree, wall } from './props'
 import { drawText } from './font'
 import { glow } from './light'
 
 const centre = (i) => i * STEP + 46
 const INK = '#24151c'
 
-/* ───────── Objets (dessinés une fois puis réutilisés) ───────── */
-const tree = (leaf, light, fruit) => sprite(`tree-${leaf}`, 76, 96, (r) => {
-  r('#6b4a32', 34, 50, 9, 46); r('#8a6248', 34, 50, 3, 46); r('#6b4a32', 26, 58, 9, 4); r('#6b4a32', 43, 54, 9, 4)
-  for (const [x, y, w, h] of [[8, 24, 60, 30], [16, 12, 44, 16], [26, 4, 26, 10], [4, 34, 18, 16], [54, 32, 18, 18], [18, 50, 40, 8]]) r(leaf, x, y, w, h)
-  for (let i = 0; i < 46; i++) r(light, 10 + ((i * 23) % 56), 8 + ((i * 17) % 42), 4, 2)
-  if (fruit) for (let i = 0; i < 9; i++) r(fruit, 12 + ((i * 29) % 52), 24 + ((i * 13) % 28), 3, 4)
-})
-
-const banana = () => sprite('banana', 46, 56, (r) => {
-  r('#7f9c62', 21, 24, 4, 32)
-  for (const [dir, rise, len] of [[-1, 18, 20], [1, 18, 20], [-1, 6, 18], [1, 4, 19], [-1, 24, 10], [1, 24, 11]]) for (let i = 0; i < len; i++) {
-    const y = Math.round(28 - Math.sin((i / len) * 2.2) * rise)
-    r('#55693f', 22 + dir * i, y, 1, 7); r('#7f9c62', 22 + dir * i, y, 1, 3); r('#a7c285', 22 + dir * i, y + 3, 1, 1)
-  }
-})
-
-const house = (wall, roof) => sprite(`house${wall}`, 70, 60, (r) => {
-  r(wall, 6, 24, 58, 36); r('rgba(0,0,0,.14)', 54, 24, 10, 36)
-  for (let k = 0; k < 5; k++) r(roof, 2 + k * 4, 22 - k * 3, 66 - k * 8, 3)
-  for (let x = 6; x < 64; x += 5) r('rgba(0,0,0,.2)', x, 12, 1, 12)
-  r('#6b3f38', 14, 36, 12, 24); r('#8a564a', 16, 38, 8, 22); r('#f7ede0', 36, 36, 16, 12); r('#6f8fa8', 38, 38, 12, 8); r('#f7ede0', 43, 38, 2, 8)
-})
-
-const laundry = () => sprite('laundry', 56, 46, (r) => {
-  r('#8a6248', 2, 4, 3, 42); r('#8a6248', 51, 4, 3, 42); r('#e8ddd2', 4, 8, 48, 1)
-  for (const [x, c, w, h] of [[8, '#e0a6aa', 10, 16], [20, '#e8c372', 8, 12], [31, '#9caf88', 9, 19], [42, '#f4ece2', 7, 13]]) { r(c, x, 9, w, h); r('rgba(0,0,0,.18)', x + w - 2, 9, 2, h) }
-})
-
-const wall = (w, color, cap) => sprite(`wall${w}${color}`, w, 36, (r) => {
-  r(color, 1, 8, w - 2, 28); r(cap, 1, 5, w - 2, 4)
-  for (let x = 1; x < w - 1; x += 18) { r(cap, x, 2, 5, 34); r('rgba(255,255,255,.25)', x, 2, 1, 34) }
-})
-
-const bench = () => sprite('bench', 34, 20, (r) => {
-  r('#a67c5b', 2, 2, 30, 4); r('#8a6248', 2, 9, 30, 4); r('#3a2a30', 5, 6, 3, 14); r('#3a2a30', 26, 6, 3, 14)
-})
-
-const pupil = (shirt, hop) => sprite(`pupil${shirt}${hop}`, 16, 30, (r) => {
-  r('#94603f', 4, 2, 8, 9); r(INK, 4, 1, 8, 4); r(shirt, 3, 11, 10, 10); r('#94603f', 1, 12 - hop * 4, 2, 7); r('#94603f', 13, 12, 2, 7)
-  r('#453d5e', 4, 21, 3, 8 - hop); r('#453d5e', 9, 21, 3, 8 - hop); r('#f4ece2', 3, 28 - hop, 5, 2); r('#f4ece2', 8, 28 - hop, 5, 2)
-})
-
-const block = (w, h, face, side, name) => sprite(`bloc${name}`, w, h, (r) => {
-  r(face, 1, 6, w - 10, h - 6); r(side, w - 9, 8, 8, h - 8); r(side, 1, 2, w - 2, 5)
-  for (let y = 16; y < h - 12; y += 14) for (let x = 7; x < w - 18; x += 12) { r('#f7ede0', x - 1, y - 1, 9, 10); r('#6f8fa8', x, y, 7, 8); r('#a9c8d8', x, y, 2, 6) }
-})
-
-const tower = (h, face, light) => sprite(`tower${h}`, 42, h, (r) => {
-  r(face, 2, 8, 38, h - 8); r(light, 2, 8, 3, h - 8); r(light, 8, 3, 26, 5)
-  for (let y = 14; y < h - 4; y += 9) { r('#a9c8d8', 7, y, 29, 5); r('#d7ebf2', 7, y, 9, 2); for (let x = 15; x < 34; x += 8) r(face, x, y, 1, 5) }
-})
-
-const car = (body) => sprite(`car${body}`, 56, 28, (r) => {
-  r(body, 2, 11, 52, 10); r(body, 12, 3, 28, 9); r('#bfe0ea', 15, 5, 10, 7); r('#bfe0ea', 28, 5, 9, 7); r('#fff0c4', 51, 13, 3, 3)
-  for (const x of [8, 38]) { r('#1b141c', x, 17, 10, 10); r('#9a8a94', x + 3, 20, 4, 4) }
-})
-
-const planter = () => sprite('planter', 24, 28, (r) => {
-  r('#8b7b86', 3, 18, 18, 10); r('#a99aa4', 2, 16, 20, 3); r('#55693f', 5, 4, 14, 13); r('#7f9c62', 8, 1, 8, 8); r('#a7c285', 7, 6, 3, 2); r('#a7c285', 13, 3, 3, 2)
-})
-
-const crates = () => sprite('crates', 34, 30, (r) => {
-  for (const [x, y] of [[1, 16], [17, 16], [9, 2]]) { r('#a67c5b', x, y + 4, 15, 10); r('#6b4a32', x, y + 8, 15, 2) }
-  for (let i = 0; i < 5; i++) { r(['#c4646a', '#e8c372', '#7f9c62'][i % 3], 10 + i * 3, 3, 3, 3); r(['#e8c372', '#d98a45'][i % 2], 2 + i * 3, 17, 3, 3) }
-})
-
-const parasol = (c) => sprite(`parasol${c}`, 46, 52, (r) => {
-  r('#8a6248', 22, 12, 2, 40)
-  for (let k = 0; k < 6; k++) r(c, 23 - (k * 4 + 3), 2 + k * 2, (k * 4 + 3) * 2, 2)
-  for (let i = 0; i < 6; i++) r(i % 2 ? '#fdf1e4' : c, 1 + i * 8, 14, 7, 4)
-  r('#94603f', 27, 24, 8, 8); r('#c4646a', 26, 20, 10, 5); r('#e8c372', 25, 32, 12, 10); r('#a67c5b', 2, 40, 40, 4); for (let i = 0; i < 6; i++) r(i % 2 ? '#e8c372' : '#c4646a', 3 + i * 6, 35, 5, 5)
-})
-
-const desk = (screen) => sprite(`desk${screen}`, 36, 34, (r) => {
-  r('#3a2a30', 8, 6, 18, 13); r(screen, 10, 8, 14, 9); r('#fdf8f2', 12, 10, 8, 1); r('#fdf8f2', 12, 13, 10, 1); r('#8b7b86', 6, 19, 22, 3)
-  r('#a67c5b', 1, 22, 34, 4); r('#6b4a32', 4, 26, 3, 8); r('#6b4a32', 29, 26, 3, 8); r('#f4ece2', 29, 17, 4, 5)
-})
-
-const notes = () => sprite('notes', 44, 62, (r) => {
-  r('#6b4a40', 6, 36, 3, 26); r('#6b4a40', 35, 36, 3, 26); r('#f7ede0', 2, 4, 40, 34)
-  for (let i = 0; i < 8; i++) r(['#e8c372', '#e0a6aa', '#9caf88', '#a9c8d8'][i % 4], 6 + (i % 4) * 9, 8 + Math.floor(i / 4) * 12 + (i % 3), 7, 8)
-})
-
-const shop = (face, awning, name) => sprite(`shop${name}`, 66, 92, (r) => {
-  r(face, 2, 6, 62, 86); r('rgba(255,255,255,.12)', 2, 6, 3, 86); r(INK, 10, 16, 46, 16); r('#141228', 10, 50, 46, 42)
-  for (let i = 0; i < 8; i++) r(i % 2 ? awning : '#2b2038', 6 + i * 7, 40, 7, 9)
-  r('#4d3a70', 16, 58, 14, 28); r('#4d3a70', 36, 58, 14, 28); r('#8fd8ff', 19, 62, 8, 7); r('#ff9ac2', 39, 62, 8, 7)
-})
-
-const antenna = () => sprite('antenna', 38, 170, (r) => {
-  for (let y = 10; y < 170; y++) { const half = 3 + Math.floor((y - 10) / 14); r('#8b8fa4', 19 - half, y); r('#8b8fa4', 19 + half, y); if (y % 14 === 0) r('#8b8fa4', 19 - half, y, half * 2, 1); else r('#6b6f86', 19 - half + ((y * 2 * half) / 14 % (half * 2) | 0), y) }
-  r('#8b8fa4', 18, 2, 2, 10); r('#e8ddd2', 4, 34, 6, 12); r('#e8ddd2', 28, 48, 6, 12)
-})
-
-const cooler = () => sprite('cooler', 32, 32, (r) => {
-  r('#5b637d', 1, 2, 30, 30); r('#7b849c', 1, 2, 30, 3); r('#1c1f2c', 5, 8, 22, 20)
-})
-
-const solar = () => sprite('solar', 44, 30, (r) => {
-  r('#8b8fa4', 20, 16, 3, 14); for (let k = 0; k < 8; k++) { r('#2f4a7a', 2 + k, 2 + k * 2, 34, 2); for (let x = 8; x < 34; x += 9) r('#8fb0e0', x + k, 2 + k * 2, 1, 2) }
-})
-
-const lantern = () => sprite('lantern', 14, 46, (r) => {
-  r('#3a2a30', 6, 12, 2, 34); r('#3a2a30', 3, 2, 8, 3); r('#ffd9a0', 4, 5, 6, 8); r('#3a2a30', 3, 13, 8, 2)
-})
-
-const boat = () => sprite('boat', 58, 24, (r) => {
-  r('#4a2f2a', 2, 12, 54, 5); r('#4a2f2a', 8, 17, 42, 4); r('#c4646a', 8, 14, 42, 2); r('#e8c372', 2, 10, 6, 3); r('#e8c372', 50, 10, 6, 3); r('#9caf88', 20, 7, 16, 5)
-})
-
 /* ───────── Placement ───────── */
-const put = (ctx, img, x, ground, lift = 0) => ctx.drawImage(img, Math.round(x - img.width / 2), ground - img.height - lift + 1)
+// les objets sont peints au double, puis posés à leur taille de jeu avec une petite ombre
+const put = (ctx, img, x, ground, lift = 0) => {
+  const w = img.width / 2, h = img.height / 2
+  if (!lift) { ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.fillRect(Math.round(x - w * 0.4), ground - 1, Math.round(w * 0.8), 2) }
+  ctx.drawImage(img, Math.round(x - w / 2), ground - h - lift + 1, w, h)
+}
 const label = (ctx, text, x, y, bg, fg) => {
   const half = text.length * 3 + 3
   ctx.fillStyle = INK; ctx.fillRect(Math.round(x) - half - 1, y - 3, half * 2 + 2, 13)
