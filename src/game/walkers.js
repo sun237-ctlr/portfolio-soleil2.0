@@ -14,7 +14,7 @@ export function drawWalkers(ctx, w, ground, cam, tick, progress = 0) {
   for (const [kind, start, speed] of PEOPLE) {
     const x = Math.round(wrap(start + tick * speed - cam, 2000) - 100)
     if (x < -30 || x > w + 30) continue
-    const img = walker(kind, tick ? Math.floor(tick / (kind === 2 ? 9 : 14)) % 2 : 0)
+    const img = walker(kind, tick ? Math.floor(tick / (kind === 2 ? 5 : 8)) % 4 : 0)
     ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.fillRect(x - 8, ground - 1, 16, 3)
     ctx.save(); ctx.translate(x, ground - 55); if (speed < 0) ctx.scale(-1, 1); ctx.drawImage(tinted(rim(img, speed < 0), progress), -14, 0, 28, 56); ctx.restore()
   }

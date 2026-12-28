@@ -155,7 +155,7 @@ export default function Game({ lang }) {
       sctx.clearRect(0, 0, w, h)
       drawBank(sctx, w, ground, cam, 8 * STEP - 104 - cam)
       drawWorlds(sctx, w, ground, cam, tick)
-      drawStreet(sctx, w, ground, cam)
+      drawStreet(sctx, w, ground, cam, tick)
       const seen = []
       for (let i = 0; i < list.length; i++) {
         // le lieu réagit quand Soleil arrive devant

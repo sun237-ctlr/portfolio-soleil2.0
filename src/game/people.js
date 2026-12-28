@@ -175,8 +175,9 @@ function paintRobot(raw, pose) {
 
 /* ───────── Les passants : toile de 56 × 112, pieds à y = 110 ───────── */
 export function paintWalker(r, kind, frame) {
-  const step = frame ? 1 : 0
-  const base = (o) => paintPerson(r, { step, ...o }, 4, 24)
+  // quatre temps : pied droit, passage, pied gauche, passage (le corps monte d'un cran)
+  const step = [1, 0, -1, 0][frame]
+  const base = (o) => paintPerson(r, { step, ...o }, 4, 24 - (frame % 2) * 2)
   if (kind === 0) base({ // porteuse d'eau : la cuvette sur la tête
     skin: 1, top: '#c4646a', skirt: '#7a5a9a', hair: 'gele', hat: '#8fc0dc', bare: true, earrings: true, armR: 'head',
     after: ({ ell, poly, r: p }) => { poly('#8fc0dc', [[7, -5], [41, -5], [36, 4], [12, 4]]); ell('#b8dcef', 24, -5, 17, 3); ell('#5f98bc', 24, -5, 13, 1.8); p('#e6f4fb', 12, -2, 8, 1) },

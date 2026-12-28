@@ -3,6 +3,7 @@ import { STEP } from './draw'
 import { at, glow, nightAt, sunPlace } from './light'
 import { moto, palm, taxi } from './props'
 import { rim } from './tint'
+import { fish, sway } from './ambiance'
 import { BANK_W, CITY_H, CITY_W, bank, city, cloud } from './backdrop'
 
 const wrap = (v, size) => ((v % size) + size) % size
@@ -88,6 +89,7 @@ export function drawWouri(ctx, w, h, ground, cam, tick, p) {
   box(ctx, top, 0, deck, w, 1.5); box(ctx, stone, 0, deck + 1.5, w, 2); box(ctx, under, 0, deck + 3.5, w, 3); box(ctx, 'rgba(0,0,0,.25)', 0, deck + 6.5, w, 1)
   for (let x = -wrap(cam * 0.25, 6); x < w; x += 6) box(ctx, stone, x, deck - 4, 0.5, 4)
   box(ctx, top, 0, deck - 4.5, w, 1); box(ctx, stone, 0, deck - 2, w, 0.5)
+  fish(ctx, w, water, cam, tick)
   // une pirogue et son pêcheur
   const px = wrap(420 - cam * 0.3 + tick * 0.15, w + 300) - 60
   const py = water + 24 + Math.round(Math.sin(tick / 30) * 2) / 2
@@ -112,10 +114,10 @@ export function drawBank(ctx, w, ground, cam, stop = w) {
 }
 
 // quelques palmiers entre deux mondes
-export function drawStreet(ctx, w, ground, cam) {
+export function drawStreet(ctx, w, ground, cam, tick = 0) {
   for (const i of [4, 7]) {
     const p = i * STEP + 196 - cam
-    if (p > -80 && p < w + 80) ctx.drawImage(rim(palm()), Math.round(p) - 36, ground - 109, 72, 110)
+    if (p > -80 && p < w + 80) sway(ctx, palm(), Math.round(p), ground, tick, 3.5, i)
   }
 }
 

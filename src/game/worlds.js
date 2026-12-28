@@ -2,6 +2,7 @@
 import { STEP } from './draw'
 import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, pupil, shop, solar, tower, tree, wall } from './props'
 import { drawText } from './font'
+import { butterflies, flutter, grill, hens, leaves, sleepyCat, smoke, strayDog, sway } from './ambiance'
 import { rim } from './tint'
 import { floorTile } from './backdrop'
 import { glow } from './light'
@@ -34,23 +35,28 @@ const bunting = (ctx, x, y, width, tick) => {
 
 const PROPS = [
   // 0 · le quartier
-  (ctx, c, g) => {
+  (ctx, c, g, tick) => {
     put(ctx, house('#d9a58a', '#8b4b52'), c - 112, g); put(ctx, house('#9fb4a0', '#7a6a72'), c - 52, g); put(ctx, house('#e6cf9a', '#a85f5c'), c + 112, g)
-    put(ctx, banana(), c - 146, g); put(ctx, laundry(), c + 60, g); put(ctx, banana(), c + 146, g)
+    sway(ctx, banana(), c - 146, g, tick, 2.5); flutter(ctx, laundry(), c + 60, g, tick); sway(ctx, banana(), c + 146, g, tick, 2.5, 2)
+    smoke(ctx, c - 92, g - 56, tick, 34)
+    hens(ctx, c - 30, g, tick); strayDog(ctx, c + 92, g, tick)
   },
   // 1 · la cour du lycée
   (ctx, c, g, tick) => {
     put(ctx, wall(150, '#e8cdb4', '#a85f5c'), c - 75, g); put(ctx, wall(150, '#e8cdb4', '#a85f5c'), c + 75, g)
-    put(ctx, tree('#55693f', '#7f9c62', '#e8a33c'), c - 104, g); put(ctx, bench(), c - 104, g)
+    sway(ctx, tree('#55693f', '#7f9c62', '#e8a33c'), c - 104, g, tick, 2.5); put(ctx, bench(), c - 104, g)
+    sleepyCat(ctx, c + 116, g - 33, tick); leaves(ctx, c - 104, g, tick); butterflies(ctx, c - 60, g, tick)
     const jump = Math.abs(Math.sin(tick / 16))
     put(ctx, pupil('#f4ece2', 0), c + 84, g); put(ctx, pupil('#a9c8d8', Math.floor(tick / 32) % 2), c + 128, g)
     const bx = c + 106 + Math.sin(tick / 32) * 15, by = g - 16 - jump * 26
     rect(ctx, INK, bx - 4, by - 3, 8, 6); rect(ctx, '#f4ece2', bx - 3, by - 2, 6, 4); rect(ctx, '#c4646a', bx - 1, by - 1, 2, 2)
   },
   // 2 · le campus
-  (ctx, c, g) => {
+  (ctx, c, g, tick) => {
     put(ctx, block(92, 84, '#d8c8b4', '#a89684', 'amphi'), c - 100, g); label(ctx, 'AMPHI', c - 104, g - 96, '#fdf1e4', INK)
-    put(ctx, tree('#4f7a52', '#80a873'), c + 112, g); put(ctx, tree('#55693f', '#8fae6c'), c - 140, g); put(ctx, bench(), c + 108, g); put(ctx, pupil('#e8c372', 0), c - 96, g); put(ctx, pupil('#e0a6aa', 0), c - 78, g)
+    sway(ctx, tree('#4f7a52', '#80a873'), c + 112, g, tick, 2.5, 1); sway(ctx, tree('#55693f', '#8fae6c'), c - 140, g, tick, 2.5, 3);
+    leaves(ctx, c + 112, g, tick, '#80a873'); butterflies(ctx, c + 90, g, tick)
+    put(ctx, bench(), c + 108, g); put(ctx, pupil('#e8c372', 0), c - 96, g); put(ctx, pupil('#e0a6aa', 0), c - 78, g)
   },
   // 3 · le quartier d'affaires
   (ctx, c, g) => {
@@ -60,7 +66,7 @@ const PROPS = [
   // 4 · le marché devant la mairie
   (ctx, c, g, tick) => {
     put(ctx, parasol('#c4646a'), c - 126, g); put(ctx, parasol('#e8c372'), c - 84, g); put(ctx, parasol('#7f9c62'), c + 90, g); put(ctx, parasol('#a9668a'), c + 132, g)
-    put(ctx, crates(), c - 58, g); put(ctx, crates(), c + 60, g)
+    put(ctx, crates(), c - 58, g); put(ctx, crates(), c + 60, g); grill(ctx, c + 111, g, tick)
     bunting(ctx, c - 148, g - 92, 76, tick); bunting(ctx, c + 72, g - 92, 76, tick); label(ctx, 'MARCHÉ', c + 112, g - 70, '#e8c372', INK)
   },
   // 5 · l'espace de travail
