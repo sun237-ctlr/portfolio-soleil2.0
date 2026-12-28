@@ -2,6 +2,9 @@
 import { drawText } from './font'
 import { drawHero } from './sprites'
 import { person } from './life'
+import { glow } from './light'
+import { rim } from './tint'
+import { bigPlant, bookshelf, cabinet, cabinetGame, clock, coffee, cork, flag, lampshade, pc, rack, shell, table, window_, worldMap } from './furniture'
 
 export const ROOM_W = 200
 export const ROOM_H = 110
@@ -12,18 +15,19 @@ export function drawRoom(ctx, room, npc, tick) {
   ctx.imageSmoothingEnabled = false
   const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
   const text = (s, x, y, c) => drawText(ctx, s, x, y, c)
-  const [wall, stripe, floor, joint] = {
-    school: ['#d9b99a', '#cfac8c', '#8a5a44', '#6e4434'], campus: ['#b9c6b0', '#adbba4', '#6f6a7a', '#57526a'], office: ['#8f9bb8', '#8591ae', '#4f4a62', '#3d3950'],
-    townhall: ['#eaddca', '#dfd0bb', '#9a6a58', '#7c5042'], board: ['#c99a80', '#bd8d74', '#7a5240', '#5c3c2e'], arcade: ['#2c2244', '#342850', '#1a1430', '#4a3a70'], servers: ['#2e3448', '#343b52', '#1c2030', '#454d68'],
-  }[room]
-  box(wall, 0, 0, 200, 86)
-  for (let x = 6; x < 200; x += 16) box(stripe, x, 0, 6, 86)
-  box(floor, 0, 86, 200, 24); box(joint, 0, 86, 200, 2)
-  for (let y = 93; y < 110; y += 8) { box(joint, 0, y, 200, 1); for (let x = (y % 16) * 3; x < 200; x += 36) box(joint, x, y - 7, 1, 7) }
+  const put = (img, x, y) => ctx.drawImage(rim(img), x, y, img.width / 2, img.height / 2)
+  const night = room === 'arcade' || room === 'servers'
+  ctx.drawImage(shell(room), 0, 0, 200, 110)
 
-  // l'écran (ou le tableau) au mur
+  // l'écran (ou le tableau) au mur : ombre portée, cadre biseauté
   const frame = room === 'school' ? '#8a564a' : INK
-  box(frame, 44, 8, 112, 66); box(room === 'school' ? '#2f4a3a' : '#fdf8f2', 47, 11, 106, 60)
+  box('rgba(20,10,20,.28)', 48, 12, 112, 66)
+  box(INK, 43.5, 7.5, 113, 67); box(frame, 44, 8, 112, 66); box('rgba(255,255,255,.3)', 44, 8, 112, 1); box('rgba(0,0,0,.35)', 44, 73, 112, 1)
+  box(room === 'school' ? '#2f4a3a' : '#fdf8f2', 47, 11, 106, 60)
+  if (room === 'school') {
+    for (let i = 0; i < 40; i++) box('rgba(255,255,255,.07)', 50 + ((i * 37) % 98), 14 + ((i * 23) % 52), 4 + (i % 7), 0.5)
+    box('#a67c5b', 50, 74, 100, 2); box('#fdf8f2', 58, 73, 6, 1); box('#f5dfa6', 68, 73, 5, 1); box('#c4646a', 134, 72, 9, 2)
+  }
 
   if (room === 'school') {
     const steps = [['E=MC+C', 54, 18], ['A+B=C', 62, 32], ['BAC C', 56, 50]]
@@ -73,14 +77,39 @@ export function drawRoom(ctx, room, npc, tick) {
     for (let i = 0; i < 4; i++) if (t > 60 + i * 26) box('#9caf88', 54, 43 + i * 6, Math.min([62, 74, 50, 66][i], (t - 60 - i * 26) * 3), 3)
     for (const x of [12, 172]) { box(INK, x, 24, 18, 62); for (let j = 0; j < 7; j++) box((j + Math.floor(tick / 12) + x) % 3 ? '#9caf88' : '#ffcf7a', x + 3, 29 + j * 8, 3, 2) }
   }
-  if (!['arcade', 'servers'].includes(room)) {
-    // fenêtre et plante de part et d'autre
-    box('#f7ede0', 9, 18, 26, 34); box('#8fc0dc', 11, 20, 22, 30); box('#f7ede0', 21, 20, 2, 30); box('#f7ede0', 11, 34, 22, 2); box('#fdf8f2', 13, 24, 8, 3)
-    box('#8b7b86', 170, 72, 16, 14); box('#55693f', 168, 52, 20, 20); box('#7f9c62', 173, 46, 10, 12); box('#a7c285', 171, 55, 4, 3)
+  // un reflet sur la vitre
+  if (room !== 'school') { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(56, 11); ctx.lineTo(80, 11); ctx.lineTo(56, 60); ctx.lineTo(47, 60); ctx.lineTo(47, 32); ctx.fill() }
+
+  // les meubles de chaque côté
+  if (room === 'school') { put(worldMap(), 6, 14); put(bookshelf(), 5, 40); put(window_('tree'), 161, 16); put(bigPlant(), 172, 46) }
+  else if (room === 'campus') { put(window_('tree'), 5, 16); put(pc('#3d5a80'), 2, 56); put(clock(), 160, 20); put(pc('#4a6a5a'), 166, 50) }
+  else if (room === 'office') { put(window_('city'), 5, 14); put(coffee(), 4, 50); put(window_('city'), 161, 14); put(bigPlant(), 174, 46) }
+  else if (room === 'townhall') { put(flag(), 8, 32); put(clock(), 27, 19); put(cabinet(), 174, 48); put(flag(), 158, 32) }
+  else if (room === 'board') { put(cork(), 5, 16); put(bookshelf(), 6, 44); put(cork(), 163, 14); put(bigPlant(), 172, 46) }
+  else if (room === 'arcade') { put(cabinetGame('#6a3a8a', '#ff9ac2'), 4, 28); put(cabinetGame('#2a5a8a', '#8fd8ff'), 172, 28) }
+  else { put(rack(1), 3, 18); put(rack(5), 22, 24); put(rack(9), 154, 24); put(rack(13), 173, 18) }
+  if (room === 'townhall' || room === 'school' || room === 'campus') {
+    // aiguilles de l'horloge
+    if (room !== 'school') { const [cx, cy] = room === 'townhall' ? [34, 26] : [167, 27]; box(INK, cx - 0.5, cy - 4, 1, 4.5); box(INK, cx + Math.cos(tick / 90) * 2 - 0.5, cy + Math.sin(tick / 90) * 2 - 0.5, 1.5, 1.5); box(INK, cx + Math.cos(tick / 90), cy + Math.sin(tick / 90), 1, 1) }
   }
-  // bureaux au premier plan, hôte et Soleil
-  box(INK, 70, 80, 60, 3); box('#a67c5b', 71, 83, 58, 4); box('#6b4a32', 76, 87, 4, 14); box('#6b4a32', 120, 87, 4, 14)
-  box(INK, 90, 72, 20, 9); box('#9aa3b8', 91, 73, 18, 6)
-  ctx.drawImage(person(npc), 150, 60 + (Math.floor(tick / 30) % 2), 24, 44)
+  if (room === 'servers') for (const [x, y] of [[3, 18], [22, 24], [154, 24], [173, 18]]) for (let j = 0; j < 9; j++) box((j * 3 + x + Math.floor(tick / 11)) % 4 ? '#9cf0b8' : '#ffcf7a', x + 14, y + 7.5 + j * 6.5, 1.5, 1.5)
+
+  // les lampes et leur lumière
+  const bulb = { school: '#55693f', campus: '#545c74', office: '#c4646a', townhall: '#8b4b52', board: '#e8a33c', arcade: '#4a3a70', servers: '#545c74' }[room]
+  for (const x of [20, 180]) {
+    if (night) { glow(ctx, x, 6, 22, 16, room === 'arcade' ? '255,110,170' : '110,190,255', 0.45 + 0.1 * Math.sin(tick / 17 + x)); continue }
+    put(lampshade(bulb), x - 9, -2)
+    glow(ctx, x, 14, 16, 12, '255,214,150', 0.5)
+    ctx.fillStyle = 'rgba(255,224,160,.07)'; ctx.beginPath(); ctx.moveTo(x - 5, 13); ctx.lineTo(x + 5, 13); ctx.lineTo(x + 24, 92); ctx.lineTo(x - 24, 92); ctx.fill()
+  }
+  glow(ctx, 100, 40, 90, 55, night ? '130,150,255' : '255,240,210', night ? 0.16 : 0.1)
+  // la poussière dans la lumière
+  if (!night) for (let i = 0; i < 14; i++) box('rgba(255,244,214,.5)', ((i * 53 + tick * 0.08) % 200), 14 + ((i * 29 + tick * 0.05) % 66), 0.5, 0.5)
+
+  // la table au premier plan, l'hôte et Soleil
+  box('rgba(20,10,20,.3)', 72, 101, 56, 2)
+  put(table(room), 67, 69)
+  box('rgba(20,10,20,.3)', 153, 103, 18, 2)
+  ctx.drawImage(rim(person(npc), false), 150, 60 + (Math.floor(tick / 30) % 2), 24, 44)
   drawHero(ctx, 40, 104, { walking: false, pos: 0, air: false, tick, facing: 1, shadow: 11 })(0)
 }
