@@ -97,8 +97,9 @@ export default function Game({ lang }) {
       cv.height = h * HD
       ctx.setTransform(HD, 0, 0, HD, 0, 0)
       ctx.imageSmoothingEnabled = false
-      street.width = w
-      street.height = h
+      street.width = w * HD
+      street.height = h * HD
+      sctx.setTransform(HD, 0, 0, HD, 0, 0)
       sctx.imageSmoothingEnabled = false
     }
     const range = () => el.offsetHeight - cv.closest('.stage').offsetHeight
