@@ -2,7 +2,7 @@
 .game { height: calc(var(--travel) + 100svh - 68px); --pixel: 'Jersey 10', ui-monospace, monospace; }
 .stage { position: sticky; top: 68px; height: calc(100svh - 68px); min-height: 460px; overflow: hidden; color: #faf7f2; }
 .screen { position: absolute; inset: 0; }
-.stage canvas { display: block; image-rendering: pixelated; }
+.stage canvas { display: block; }
 .screen canvas { width: 100%; height: 100%; }
 .hud { position: absolute; top: 10px; left: 1rem; right: 1rem; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
 
@@ -62,7 +62,7 @@ button.pill[aria-pressed='true'] { background: #d4a5a5; color: #2b1b1b; }
 .inside-body { flex: 1; min-height: 0; width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.4rem; align-content: center; overflow-y: auto; overscroll-behavior: contain; }
 .inside figure { margin: 0; align-self: center; }
 .inside figure canvas, .inside img { display: block; width: 100%; height: auto; border: 3px solid #d4a5a5; }
-.inside figure canvas { image-rendering: pixelated; }
+.inside figure canvas { image-rendering: auto; }
 .inside figcaption { font: 400 1rem var(--pixel); color: #b59ba3; margin-top: .3rem; text-align: right; }
 .inside h2 { font: 400 2.2rem/1.05 var(--pixel); margin-bottom: .5rem; }
 .inside ul.done { margin: .7rem 0; padding: 0; list-style: none; }

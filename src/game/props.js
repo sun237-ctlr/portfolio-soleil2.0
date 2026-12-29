@@ -24,7 +24,14 @@ export const tree = (leaf, light, fruit) => hd(`tree-${leaf}`, 76, 96, ({ r, ell
     const c = i % 3 === 0 ? '#33452f' : ly < y ? light : leaf
     r(c, lx, ly, 4, 2); r(c, lx + 1, ly - 1, 2, 4)
   }
-  if (fruit) for (let i = 0; i < 11; i++) { const x = 30 + rnd(i * 47, 94), y = 44 + rnd(i * 23 + 3, 52); r('#33452f', x + 3, y - 3, 1, 4); ell(fruit, x + 3, y + 4, 3.5, 5); r('#ffe6ae', x + 1, y + 1, 2, 3) }
+  // des centaines de petites feuilles, plus claires vers le haut
+  for (let i = 0; i < 520; i++) {
+    const [x, y, rx, ry] = blobs[i % blobs.length]
+    const a = rnd(i * 13, 628) / 100, d = Math.sqrt(rnd(i * 7 + 3, 100) / 100) * 1.04
+    const lx = x + Math.cos(a) * d * rx, ly = y + Math.sin(a) * d * ry
+    ell(ly < y - ry * 0.35 ? light : ly > y + ry * 0.3 ? '#33452f' : leaf, lx, ly, 3.4, 2.2)
+  }
+  if (fruit) for (let i = 0; i < 11; i++) { const x = 30 + rnd(i * 47, 94), y = 44 + rnd(i * 23 + 3, 52); limb('#33452f', [[x + 3, y - 3], [x + 3, y + 1]], 0.5); ell(fruit, x + 3, y + 4, 3.5, 5); ell('#ffe6ae', x + 2, y + 2, 1.2, 1.8) }
 })
 
 export const banana = () => hd('banana', 46, 56, ({ r, limb, poly }) => {
@@ -157,42 +164,44 @@ export const bench = () => hd('bench', 34, 20, ({ r }) => {
   r('#8a6248', 3, 27, 62, 3)
 })
 
-export const pupil = (shirt, hop) => hd(`pupil${shirt}${hop}`, 16, 30, ({ r, ell, limb }) => {
-  const up = hop * 4
-  for (const [x, lift] of [[12, up], [20, 0]]) { limb('#453d5e', [[x + 1, 42], [x + 1, 54 - up - lift / 2]], 2.6); r('#f4ece2', x - 2, 54 - up * 2 + (lift ? 0 : up), 8, 5); r('#c4646a', x - 2, 58 - up * 2 + (lift ? 0 : up), 8, 2) }
-  r('#8a564a', 4, 24, 6, 15)
-  limb('#94603f', [[8, 25], [5, hop ? 18 : 34], [4, hop ? 12 : 40]], 2); limb('#94603f', [[24, 25], [27, 33], [27, 39]], 2)
-  r(shirt, 8, 21, 16, 21); r(shirt, 6, 22, 20, 7); r('rgba(0,0,0,.14)', 20, 24, 4, 18); r('#fdf8f2', 13, 21, 6, 3); r('#453d5e', 15, 24, 2, 9); r('#453d5e', 8, 39, 16, 5)
-  ell(INK, 16, 9, 10, 9); ell('#94603f', 16, 12, 8, 8); r(INK, 7, 4, 18, 5); r(INK, 12, 12, 2, 3); r(INK, 19, 12, 2, 3); r('#fdf8f2', 14, 17, 5, 1); r('#b77a55', 11, 15, 2, 2); r('#b77a55', 21, 15, 2, 2)
-})
-
 const wheel = (t, cx, cy, radius) => {
-  t.ell('#1b141c', cx, cy, radius, radius); t.ell('#4a3f4a', cx, cy, radius - 2.5, radius - 2.5); t.ell('#c4b8c2', cx, cy, radius - 4, radius - 4)
-  t.r('#4a3f4a', cx - radius + 4, cy, (radius - 4) * 2, 1); t.r('#4a3f4a', cx, cy - radius + 4, 1, (radius - 4) * 2); t.ell('#6f606c', cx, cy, 2, 2)
+  const g = t.r.ctx
+  t.ell('#1b141c', cx, cy, radius, radius); t.ell('#3b323c', cx, cy, radius * 0.74, radius * 0.74); t.ell('#d6d0dc', cx, cy, radius * 0.62, radius * 0.62); t.ell('#8d8494', cx, cy, radius * 0.5, radius * 0.5)
+  g.strokeStyle = '#e8e4ee'; g.lineWidth = radius * 0.13; g.lineCap = 'round'
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 - 1.2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * radius * 0.55, cy + Math.sin(a) * radius * 0.55); g.stroke() }
+  t.ell('#f4f1f8', cx, cy, radius * 0.16, radius * 0.16)
 }
+const path = (g, fill, d) => { g.fillStyle = fill; g.fill(new Path2D(d)) }
+const gloss = (g, y, h, top, bottom) => { const grad = g.createLinearGradient(0, y, 0, y + h); grad.addColorStop(0, top); grad.addColorStop(1, bottom); return grad }
 
 export const car = (body) => hd(`car${body}`, 56, 28, (t) => {
-  const { r, poly } = t
-  poly(body, [[4, 24], [20, 20], [30, 7], [72, 7], [90, 20], [106, 24], [108, 30], [108, 43], [4, 43]])
-  r('rgba(255,255,255,.35)', 32, 8, 38, 2); r('rgba(255,255,255,.22)', 6, 25, 100, 2); r('rgba(0,0,0,.2)', 4, 36, 104, 7)
-  poly('#bfe0ea', [[24, 22], [33, 10], [50, 10], [50, 22]]); poly('#bfe0ea', [[54, 10], [70, 10], [82, 22], [54, 22]])
-  r('#e8f6fa', 34, 12, 4, 8); r('#e8f6fa', 58, 12, 3, 8); r('rgba(0,0,0,.25)', 52, 24, 1, 16); r('#fdf8f2', 40, 26, 7, 2); r('#fdf8f2', 66, 26, 7, 2)
-  r('#fff0c4', 103, 26, 5, 7); r('#c4646a', 4, 26, 4, 7); r('#8b7b86', 2, 39, 8, 4); r('#8b7b86', 102, 39, 8, 4)
-  for (const x of [26, 86]) { t.ell('rgba(0,0,0,.45)', x, 43, 13, 12); wheel(t, x, 44, 11) }
+  const g = t.r.ctx
+  const shell = 'M5 27 Q8 22 20 21 L31 9 Q34 6 40 6 L66 6 Q73 6 77 10 L89 21 Q104 22 108 27 Q110 31 109 41 Q108 45 103 45 L8 45 Q3 44 3 39 Z'
+  path(g, body, shell)
+  path(g, gloss(g, 6, 40, 'rgba(255,255,255,.34)', 'rgba(20,8,30,.34)'), shell)
+  const glass = gloss(g, 9, 13, '#e4f4fa', '#6f96b0')
+  path(g, glass, 'M25 21 L34 11 Q36 9 39 9 L51 9 L51 21 Z'); path(g, glass, 'M55 9 L66 9 Q70 9 73 12 L83 21 L55 21 Z')
+  path(g, 'rgba(255,255,255,.5)', 'M38 10 L44 10 L36 21 L31 21 Z'); path(g, 'rgba(255,255,255,.4)', 'M62 10 L66 10 L60 21 L57 21 Z')
+  path(g, 'rgba(0,0,0,.25)', 'M52.5 23 h1.2 v18 h-1.2 Z'); path(g, 'rgba(255,255,255,.55)', 'M41 26 h8 v2 h-8 Z M68 26 h8 v2 h-8 Z'); path(g, 'rgba(255,255,255,.3)', 'M7 30 Q56 27 107 30 L107 31.4 Q56 28.6 7 31.4 Z')
+  path(g, '#fff0c4', 'M103 26 Q108 27 108.5 33 L104 33 Z'); path(g, '#c4464f', 'M5 27 Q3 30 3.5 34 L8 34 L8 27 Z'); path(g, '#4a3f4a', 'M2 39 h12 v5 h-12 Z M99 39 h11 v5 h-11 Z')
+  for (const x of [27, 85]) { t.ell('#241a26', x, 44, 13.5, 12.5); wheel(t, x, 44, 11) }
 })
 
 export const taxi = () => hd('taxi', 76, 36, (t) => {
-  const { r, ell, poly } = t
-  poly('#eab83e', [[6, 36], [24, 30], [38, 10], [100, 10], [122, 30], [142, 34], [146, 42], [146, 57], [6, 57]])
-  r('#f7d46a', 40, 11, 58, 3); r('#f7d46a', 8, 36, 134, 3); r('#c4922c', 6, 49, 140, 8)
-  poly('#bfe0ea', [[30, 31], [42, 14], [70, 14], [70, 31]]); poly('#bfe0ea', [[75, 14], [97, 14], [113, 31], [75, 31]])
-  r('#e8f6fa', 44, 16, 4, 12); r('#e8f6fa', 80, 16, 3, 12)
-  ell('#76482f', 59, 24, 5.5, 6); r(INK, 53, 17, 12, 4); r('#453d5e', 51, 28, 16, 4)
-  r('rgba(0,0,0,.3)', 72, 33, 1, 21); r('rgba(0,0,0,.3)', 112, 34, 1, 14); r(INK, 62, 37, 7, 2); r(INK, 100, 37, 7, 2)
-  for (let x = 12; x < 140; x += 10) { r(INK, x, 43, 5, 3); r('#fdf8f2', x + 5, 43, 5, 3) }
-  r('#fdf8f2', 62, 2, 26, 9); r('#c4922c', 62, 9, 26, 2); r(INK, 67, 4, 4, 5); r(INK, 73, 4, 4, 5); r(INK, 79, 4, 4, 5)
-  r('#fff0c4', 139, 37, 7, 9); r('#c4646a', 6, 39, 5, 9); r('#8b7b86', 4, 52, 12, 5); r('#8b7b86', 136, 52, 12, 5)
-  for (const x of [32, 118]) { ell('rgba(0,0,0,.45)', x, 57, 17, 15); wheel(t, x, 57, 14) }
+  const { r, ell } = t
+  const g = r.ctx
+  const shell = 'M7 38 Q10 31 26 30 L40 13 Q43 9 50 9 L92 9 Q100 9 105 14 L122 30 Q141 31 145 37 Q148 42 147 53 Q146 58 140 58 L12 58 Q5 57 5 50 Z'
+  path(g, '#eab83e', shell)
+  path(g, gloss(g, 9, 50, 'rgba(255,250,210,.55)', 'rgba(110,50,0,.42)'), shell)
+  const glass = gloss(g, 13, 18, '#e4f4fa', '#6f96b0')
+  path(g, glass, 'M32 30 L43 16 Q45 13 49 13 L71 13 L71 30 Z'); path(g, glass, 'M75 13 L92 13 Q97 13 100 17 L113 30 L75 30 Z')
+  ell('#76482f', 60, 23, 5.5, 6.5); ell(INK, 59, 18, 6.5, 4); path(g, '#453d5e', 'M50 30 Q52 26 60 27 Q68 26 68 30 Z')
+  path(g, 'rgba(255,255,255,.45)', 'M47 14 L55 14 L42 30 L36 30 Z'); path(g, 'rgba(255,255,255,.35)', 'M84 14 L89 14 L81 30 L77 30 Z')
+  r('rgba(0,0,0,.28)', 72, 33, 1.2, 21); r('rgba(0,0,0,.24)', 112, 34, 1.2, 14); r(INK, 62, 37, 8, 2); r(INK, 100, 37, 8, 2)
+  for (let x = 10; x < 140; x += 10) { r(INK, x, 43, 5, 3.4); r('#fdf8f2', x + 5, 43, 5, 3.4) }
+  path(g, '#fdf8f2', 'M63 9 Q63 2 68 2 L83 2 Q88 2 88 9 Z'); r(INK, 67, 4, 4, 4); r(INK, 73, 4, 4, 4); r(INK, 79, 4, 4, 4)
+  path(g, '#fff0c4', 'M140 36 Q146 38 146.5 46 L140 45 Z'); path(g, '#c4464f', 'M7 38 Q5 42 5.5 47 L11 47 L11 38 Z'); path(g, '#4a3f4a', 'M4 52 h15 v5.5 h-15 Z M134 52 h14 v5.5 h-14 Z')
+  for (const x of [33, 117]) { ell('#241a26', x, 57, 16.5, 15); wheel(t, x, 57, 14) }
 })
 
 export const moto = () => hd('moto', 46, 44, (t) => {
@@ -222,10 +231,6 @@ export const crates = () => hd('crates', 34, 30, ({ r, ell }) => {
 
 export const parasol = (c) => hd(`parasol${c}`, 46, 52, ({ r, ell, poly, limb }) => {
   r('#8a6248', 44, 24, 4, 80)
-  // la vendeuse, foulard noué
-  poly('#c4646a', [[52, 58], [70, 58], [74, 82], [50, 82]]); r('#f5dfa6', 56, 60, 3, 20); r('#f5dfa6', 66, 62, 3, 18)
-  limb('#94603f', [[54, 62], [49, 74], [55, 80]], 2.4); limb('#94603f', [[68, 62], [74, 74], [68, 80]], 2.4)
-  ell('#94603f', 61, 49, 8, 9); ell('#e8c372', 61, 41, 10, 6); ell('#e8c372', 70, 38, 4, 3); r(INK, 57, 49, 2, 3); r(INK, 64, 49, 2, 3); r('#fdf8f2', 59, 54, 5, 1)
   // l'étal : fruits en tas, régime de plantains et nappe
   r('#a67c5b', 4, 78, 80, 8); r('#caa07a', 4, 78, 80, 2); r('#8a6248', 8, 86, 5, 18); r('#8a6248', 75, 86, 5, 18)
   for (let k = 0; k < 6; k++) for (let i = 0; i < 2 + (k % 2); i++) {

@@ -1,5 +1,18 @@
 // Outils de dessin au pixel près : ovales, formes et membres, sans aucun flou.
+// Quand le pinceau connaît sa toile (`r.ctx`), les formes sont tracées en courbes lisses.
+function smooth(r, g) {
+  const shade = (c) => { g.fillStyle = c; g.beginPath() }
+  const ell = (c, cx, cy, rx, ry) => { if (rx > 0 && ry > 0) { shade(c); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill() } }
+  const poly = (c, points) => { shade(c); points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill() }
+  const limb = (c, points, radius) => {
+    g.strokeStyle = c; g.lineWidth = radius * 2; g.lineCap = 'round'; g.lineJoin = 'round'
+    g.beginPath(); points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke()
+  }
+  return { r, ell, poly, limb }
+}
+
 export function tools(r) {
+  if (r.ctx) return smooth(r, r.ctx)
   const ell = (c, cx, cy, rx, ry) => {
     for (let y = Math.floor(cy - ry); y < cy + ry; y++) {
       const t = (y + 0.5 - cy) / ry

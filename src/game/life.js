@@ -77,11 +77,11 @@ export function drawParticles(ctx, list, cam, dt) {
 
 export function drawBirds(ctx, w, h, tick, night) {
   if (night || !tick) return
-  ctx.fillStyle = '#2b2038'
+  ctx.strokeStyle = '#2b2038'; ctx.lineWidth = 1; ctx.lineCap = 'round'
   for (let i = 0; i < 4; i++) {
-    const x = Math.round(((tick * 0.5 + i * 19 + Math.floor(i / 2) * 7) % (w + 160)) - 40)
-    const y = Math.round(h * 0.26 + i * 7 + Math.sin(tick / 25 + i) * 4)
-    const up = Math.floor(tick / 10 + i) % 2 ? -2 : 1
-    ctx.fillRect(x, y, 2, 1); ctx.fillRect(x - 3, y + up, 3, 1); ctx.fillRect(x + 2, y + up, 3, 1)
+    const x = (tick * 0.5 + i * 19 + Math.floor(i / 2) * 7) % (w + 160) - 40
+    const y = h * 0.26 + i * 7 + Math.sin(tick / 25 + i) * 4
+    const up = Math.sin(tick / 6 + i * 2) * 2.4
+    ctx.beginPath(); ctx.moveTo(x - 5, y - up); ctx.quadraticCurveTo(x - 2, y - 2.5 - up * 0.4, x, y); ctx.quadraticCurveTo(x + 2, y - 2.5 - up * 0.4, x + 5, y - up); ctx.stroke()
   }
 }

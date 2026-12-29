@@ -40,3 +40,9 @@ export const WALKERS = [
   { ...person({ skin: 0, top: '#a9c8d8', bottom: '#35384a', hair: 'short', glasses: true, shoe: '#3a2a26' }), over: tie, hands: (g, { handL: [x, y] }) => { rect(g, '#6b4a32', x - 5, y + 1, 11, 8); rect(g, '#8a6248', x - 5, y + 1, 11, 2.4); rect(g, '#eec76a', x - 0.5, y + 3, 2, 1.6) } },
   { ...person({ skin: 2, top: '#e8c372', hair: 'puff', bare: true }), kid: true, carry: { armR: 'up', smile: true }, hands: (g, { handR: [x, y] }) => { g.strokeStyle = '#6b6b7a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 12, x + 2, y - 22); g.stroke(); g.fillStyle = '#c4646a'; g.beginPath(); g.ellipse(x + 2, y - 30, 7, 8.6, 0, 0, 7); g.fill(); g.fillStyle = '#eba0a0'; g.beginPath(); g.ellipse(x - 0.4, y - 33, 2, 3, 0, 0, 7); g.fill() } },
 ]
+
+// les élèves et les vendeuses du décor
+export const PUPILS = Object.fromEntries([['#f4ece2', 1, 'short'], ['#a9c8d8', 0, 'puff'], ['#e8c372', 3, 'short'], ['#e0a6aa', 2, 'braids']]
+  .map(([top, skin, hair]) => [top, { ...person({ skin, top, hair, bare: true }), kid: true }]))
+export const VENDORS = [['#c4646a', '#e8c372', 0], ['#7a5a9a', '#8fc0dc', 3], ['#2f9a5e', '#e8a33c', 1], ['#d98a45', '#c4646a', 2]]
+  .map(([top, hat, skin]) => person({ skin, top, hat, hair: 'gele', earrings: true, bare: true }))

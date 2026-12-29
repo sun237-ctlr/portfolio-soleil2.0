@@ -8,9 +8,11 @@ import { BANK_W, CITY_H, CITY_W, bank, city, cloud } from './backdrop'
 
 const wrap = (v, size) => ((v % size) + size) % size
 const box = (ctx, c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
+const disc = (ctx, c, x, y, r) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill() }
 
 export function drawClouds(ctx, w, h, cam, tick, p) {
   ctx.globalAlpha = 0.92 - nightAt(p) * 0.45
+  ctx.imageSmoothingEnabled = true // les nuages sont agrandis : on les lisse, eux seuls
   for (let i = 0; i < 7; i++) {
     const size = 0.55 + (i % 3) * 0.22
     const x = wrap(i * 173 - cam * 0.05 - tick * (0.05 + (i % 3) * 0.02), w + 190) - 95
@@ -18,6 +20,7 @@ export function drawClouds(ctx, w, h, cam, tick, p) {
     ctx.drawImage(cloud(i % 4, p), Math.round(x * 2) / 2, y, Math.round(92 * size), Math.round(36 * size))
   }
   ctx.globalAlpha = 1
+  ctx.imageSmoothingEnabled = false
 }
 
 const DEEP = [[0, '#4e3a60'], [0.2, '#3f6680'], [0.44, '#466c82'], [0.6, '#6a3c5e'], [0.7, '#46264e'], [0.8, '#1a1a3c'], [1, '#0b1028']]
@@ -94,10 +97,13 @@ export function drawWouri(ctx, w, h, ground, cam, tick, p) {
   const px = wrap(420 - cam * 0.3 + tick * 0.15, w + 300) - 60
   const py = water + 24 + Math.round(Math.sin(tick / 30) * 2) / 2
   const row = Math.round(Math.sin(tick / 22) * 4) / 2
-  for (let k = 0; k < 5; k++) box(ctx, k ? '#2e1c22' : '#8a5a4a', px + k * 1.5, py + k, 36 - k * 3, 1)
-  box(ctx, '#24151c', px - 2, py - 1.5, 3, 2); box(ctx, '#24151c', px + 35, py - 1.5, 3, 2)
-  box(ctx, '#24151c', px + 14.5, py - 8, 5, 8); box(ctx, '#c4646a', px + 15, py - 7.5, 4, 5); box(ctx, '#94603f', px + 15.5, py - 11.5, 3.5, 3.5); box(ctx, '#e8c372', px + 12.5, py - 12.5, 9.5, 1.5); box(ctx, '#e8c372', px + 14.5, py - 14, 5.5, 1.5)
-  for (let k = 0; k < 16; k++) box(ctx, '#6b4a32', px + 18 + k * 0.5 + (row * k) / 8, py - 7 + k * 0.8, 1, 1)
+  const curve = (color, x1, y1, bend, x2, y2, back) => { ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(px + x1, py + y1); ctx.quadraticCurveTo(px + 18, py + bend, px + x2, py + y2); ctx.quadraticCurveTo(px + 18, py + back, px + x1, py + y1); ctx.fill() }
+  curve('#2e1c22', -3, -2, 11, 39, -2, 2); curve('#8a5a4a', -3, -2, 3.4, 39, -2, 0.6)
+  ctx.fillStyle = '#c4646a'; ctx.beginPath(); ctx.moveTo(px + 13.5, py + 0.5); ctx.quadraticCurveTo(px + 13.5, py - 8.5, px + 17.5, py - 8.5); ctx.quadraticCurveTo(px + 21, py - 8, px + 20.5, py + 0.5); ctx.fill()
+  disc(ctx, '#94603f', px + 17.5, py - 10.5, 2.4)
+  ctx.fillStyle = '#e8c372'; ctx.beginPath(); ctx.moveTo(px + 11.5, py - 11.5); ctx.quadraticCurveTo(px + 17.5, py - 18, px + 23.5, py - 11.5); ctx.fill()
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#76482f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px + 17, py - 6.5); ctx.lineTo(px + 21, py - 4); ctx.stroke()
+  ctx.strokeStyle = '#6b4a32'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + 18, py - 7); ctx.lineTo(px + 26 + row * 2, py + 6); ctx.stroke()
   box(ctx, 'rgba(255,255,255,.35)', px - 8, py + 5, 14, 0.5); box(ctx, 'rgba(255,255,255,.25)', px + 28, py + 6, 16, 0.5)
   if (night > 0.2) glow(ctx, px + 4, py - 3, 10, 10, '255,200,120', night)
 }

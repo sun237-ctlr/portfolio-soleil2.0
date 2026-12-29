@@ -4,7 +4,6 @@ import { figure, place } from './human'
 import { SOLEIL } from './cast'
 import { building } from './buildings'
 import { glow } from './light'
-import { relief } from './relief'
 import { rim } from './tint'
 
 const OUT = '#24151c'
@@ -16,24 +15,24 @@ export function sprite(key, w, h, paint) {
   c = document.createElement('canvas')
   c.width = w
   c.height = h
-  const g = c.getContext('2d', { willReadFrequently: true })
+  const g = c.getContext('2d')
   const r = (color, x, y, rw = 1, rh = 1) => { g.fillStyle = color; g.fillRect(x, y, rw, rh) }
+  r.ctx = g
   paint(r)
   // silhouette gardée de côté (pour le liseré de lumière), puis volume et contour
   c.core = document.createElement('canvas')
   c.core.width = w
   c.core.height = h
   c.core.getContext('2d').drawImage(c, 0, 0)
-  relief(g, w, h, /^(hero|npc|walker)/.test(key))
-  // les grands bâtiments : plus clairs en haut à gauche, plus sombres en bas à droite
-  if (w >= 300) {
-    const sweep = g.createLinearGradient(0, 0, w, h)
-    sweep.addColorStop(0, 'rgba(255,228,190,.16)'); sweep.addColorStop(0.5, 'rgba(255,228,190,0)'); sweep.addColorStop(1, 'rgba(46,24,78,.24)')
-    g.globalCompositeOperation = 'source-atop'
-    g.fillStyle = sweep
-    g.fillRect(0, 0, w, h)
-    g.globalCompositeOperation = 'source-over'
-  }
+  // le volume : lumière venant d'en haut à gauche, ombre en bas à droite et au pied
+  g.globalCompositeOperation = 'source-atop'
+  const light = g.createLinearGradient(0, 0, w, h)
+  light.addColorStop(0, 'rgba(255,232,196,.24)'); light.addColorStop(0.45, 'rgba(255,232,196,0)'); light.addColorStop(1, 'rgba(46,24,78,.3)')
+  g.fillStyle = light; g.fillRect(0, 0, w, h)
+  const foot = g.createLinearGradient(0, h * 0.72, 0, h)
+  foot.addColorStop(0, 'rgba(36,16,48,0)'); foot.addColorStop(1, 'rgba(36,16,48,.22)')
+  g.fillStyle = foot; g.fillRect(0, 0, w, h)
+  g.globalCompositeOperation = 'source-over'
   cache.set(key, c)
   return c
 }

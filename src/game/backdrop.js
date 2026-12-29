@@ -17,6 +17,7 @@ function layer(key, w, h, paint) {
   c.height = h * 2
   const g = c.getContext('2d')
   const r = (color, x, y, rw = 1, rh = 1) => { g.fillStyle = color; g.fillRect(x, y, rw, rh) }
+  r.ctx = g
   paint(tools(r), g)
   cache.set(key, c)
   return c
@@ -31,23 +32,22 @@ const mix = (a, b, t) => {
 const CLOUD = [[0, '#f4c3b0'], [0.2, '#fbf1ea'], [0.44, '#fbeade'], [0.6, '#ffb08a'], [0.7, '#e8697a'], [0.8, '#6a4a7a'], [1, '#34335c']]
 const BELLY = [[0, '#b98598'], [0.2, '#cfd3e0'], [0.44, '#d9c5c8'], [0.6, '#b8607e'], [0.7, '#7a3a68'], [0.8, '#3c2e58'], [1, '#22234a']]
 
-export const cloud = (shape, p) => layer(`cloud${shape}-${stepOf(p)}`, 92, 36, ({ ell }, g) => {
+export const cloud = (shape, p) => layer(`cloud${shape}-${stepOf(p)}`, 92, 36, (_, g) => {
   const q = stepOf(p) / 24
-  const body = at(CLOUD, q), belly = at(BELLY, q), rim = mix(body, 'rgb(255,255,255)', 0.45), half = mix(body, belly, 0.5)
-  const puffs = []
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8, hump = Math.sin(t * Math.PI)
-    puffs.push([24 + t * 136 + rnd(shape * 31 + i, 12) - 6, 50 - hump * (14 + rnd(shape * 17 + i, 14)), 13 + hump * 14 + rnd(shape * 7 + i, 7)])
+  const body = at(CLOUD, q), belly = at(BELLY, q), rim = mix(body, 'rgb(255,255,255)', 0.5)
+  const puff = (color, x, y, s, a) => {
+    const f = g.createRadialGradient(x, y, s * 0.25, x, y, s)
+    f.addColorStop(0, color.replace('rgb', 'rgba').replace(')', `,${a})`)); f.addColorStop(0.72, color.replace('rgb', 'rgba').replace(')', `,${a * 0.75})`)); f.addColorStop(1, color.replace('rgb', 'rgba').replace(')', ',0)'))
+    g.fillStyle = f; g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill()
   }
-  for (const [x, y, s] of puffs) ell(rim, x - 1, y - 2, s, s * 0.82)
-  for (const [x, y, s] of puffs) ell(body, x, y, s, s * 0.8)
-  for (const [x, y, s] of puffs) ell(half, x + 3, y + s * 0.34, s * 0.82, s * 0.46)
-  for (const [x, y, s] of puffs) ell(belly, x + 2, y + s * 0.6, s * 0.7, s * 0.26)
-  for (const [x, y, s] of puffs) ell(body, x - s * 0.2, y - s * 0.16, s * 0.62, s * 0.4)
-  // dessous plat
-  g.clearRect(0, 62, 184, 10)
-  g.globalCompositeOperation = 'source-atop'
-  g.fillStyle = belly; g.fillRect(0, 58, 184, 4)
+  const puffs = []
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11, hump = Math.sin(t * Math.PI)
+    puffs.push([30 + t * 124 + rnd(shape * 31 + i, 12) - 6, 48 - hump * (8 + rnd(shape * 17 + i, 16)), 12 + hump * 13 + rnd(shape * 7 + i, 8)])
+  }
+  for (const [x, y, s] of puffs) puff(belly, x + 2, y + 5, s, 0.85)
+  for (const [x, y, s] of puffs) puff(body, x, y, s * 0.94, 0.95)
+  for (const [x, y, s] of puffs) puff(rim, x - s * 0.22, y - s * 0.3, s * 0.6, 0.85)
 })
 
 /* ───────── Le mont Cameroun et les collines ───────── */
@@ -178,8 +178,8 @@ export const floorTile = (i, width, [edge, shine, soil, detail, kind]) => layer(
   }
   // bordure : herbe, dalle ou liseré
   r(edge, 0, 0, W, 10); r(shine, 0, 0, W, 2); r('rgba(0,0,0,.32)', 0, 10, W, 4); r('rgba(0,0,0,.18)', 0, 14, W, 2)
-  if (kind === 'stones') for (let x = 0; x < W; x += 5) r(edge, x, 10, 3, rnd(x + i, 6))
-  if (kind === 'stones' && i !== 1 && i !== 4) for (let x = 2; x < W; x += 9) r(shine, x, 2 + rnd(x, 3), 2, 4)
+  if (kind === 'stones') for (let x = 3; x < W; x += 7) ell(edge, x, 10, 4.5, 2 + rnd(x + i, 4))
+  if (kind === 'stones' && i !== 1 && i !== 4) for (let x = 2; x < W; x += 9) ell(shine, x, 4 + rnd(x, 3), 1, 3)
   if (kind === 'tiles') for (let x = 0; x < W; x += 40) r('rgba(0,0,0,.25)', x, 2, 2, 8)
 })
 

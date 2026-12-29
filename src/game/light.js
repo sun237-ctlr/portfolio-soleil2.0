@@ -52,10 +52,7 @@ export function glow(ctx, x, y, rx, ry, rgb, alpha) {
 
 function disc(ctx, color, cx, cy, radius) {
   ctx.fillStyle = color
-  for (let y = -radius; y < radius; y++) {
-    const half = Math.round(Math.sqrt(radius * radius - (y + 0.5) * (y + 0.5)))
-    ctx.fillRect(cx - half, cy + y, half * 2, 1)
-  }
+  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill()
 }
 
 export function sunPlace(w, h, ground, p) {
@@ -192,11 +189,13 @@ export function drawForeground(ctx, w, h, ground, cam, tick, focus) {
     const n = Math.abs((i * 6007) % 89)
     if (n % 3 === 0) continue
     const x = i * 46 - fast
-    const sway = Math.round(Math.sin(tick / 30 + i))
+    const sway = Math.sin(tick / 30 + i) * 1.5
+    ctx.beginPath()
     for (let b = 0; b < 7; b++) {
-      const tall = 7 + ((n * (b + 2)) % 13)
-      ctx.fillRect(Math.round(x + b * 3), h - tall, 2, tall)
-      ctx.fillRect(Math.round(x + b * 3 + (b < 3 ? -1 : 1) + sway), h - tall - 2, 1, 3)
+      const tall = 9 + ((n * (b + 2)) % 13)
+      const root = x + b * 3, lean = (b - 3) * 2.2 + sway
+      ctx.moveTo(root - 1.6, h); ctx.quadraticCurveTo(root - 0.4 + lean * 0.2, h - tall * 0.7, root + lean, h - tall); ctx.quadraticCurveTo(root + 1 + lean * 0.2, h - tall * 0.6, root + 1.8, h)
     }
+    ctx.fill()
   }
 }

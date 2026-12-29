@@ -1,10 +1,12 @@
 // Un monde par étape : son sol, ses objets et ses lumières. Zone i = STEP de large, centrée sur le bâtiment.
 import { STEP } from './draw'
-import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, pupil, shop, solar, tower, tree, wall } from './props'
+import { antenna, banana, bench, block, boat, car, cooler, crates, desk, house, lantern, laundry, notes, parasol, planter, shop, solar, tower, tree, wall } from './props'
 import { drawText } from './font'
 import { butterflies, flutter, grill, hens, leaves, sleepyCat, smoke, strayDog, sway } from './ambiance'
 import { rim } from './tint'
 import { floorTile } from './backdrop'
+import { place, still } from './human'
+import { PUPILS, VENDORS } from './cast'
 import { glow } from './light'
 
 const centre = (i) => i * STEP + 46
@@ -16,6 +18,17 @@ const put = (ctx, img, x, ground, lift = 0) => {
   const w = img.width / 2, h = img.height / 2
   if (!lift) { ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.fillRect(Math.round(x - w * 0.4), ground - 1, Math.round(w * 0.8), 2) }
   ctx.drawImage(rim(img), Math.round(x - w / 2), ground - h - lift + 1, w, h)
+}
+const shadow = (ctx, x, ground, rx) => { ctx.fillStyle = 'rgba(20,10,20,.22)'; ctx.beginPath(); ctx.ellipse(x, ground, rx, 1.6, 0, 0, Math.PI * 2); ctx.fill() }
+// un élève ; quand il saute, les bras montent
+const pupil = (ctx, shirt, hop, x, ground) => {
+  shadow(ctx, x, ground, 6)
+  place(ctx, still(`pupil${shirt}${hop}`, PUPILS[shirt], { t: 0, smile: true, ...(hop ? { armL: 'up', armR: 'up' } : {}) }), x, ground + 0.5 - hop * 4, { size: 0.58, flip: hop === 0 && shirt === '#e0a6aa' })
+}
+// la vendeuse se tient derrière son étal
+const stall = (ctx, color, k, x, ground) => {
+  place(ctx, still(`vendor${k}`, VENDORS[k], { t: 0, smile: true, armR: k % 2 ? 'hold' : 'wave' }), x + 9, ground, { size: 0.6, flip: k > 1 })
+  put(ctx, parasol(color), x, ground)
 }
 const label = (ctx, text, x, y, bg, fg) => {
   const half = text.length * 3 + 3
@@ -47,7 +60,7 @@ const PROPS = [
     sway(ctx, tree('#55693f', '#7f9c62', '#e8a33c'), c - 104, g, tick, 2.5); put(ctx, bench(), c - 104, g)
     sleepyCat(ctx, c + 116, g - 33, tick); leaves(ctx, c - 104, g, tick); butterflies(ctx, c - 60, g, tick)
     const jump = Math.abs(Math.sin(tick / 16))
-    put(ctx, pupil('#f4ece2', 0), c + 84, g); put(ctx, pupil('#a9c8d8', Math.floor(tick / 32) % 2), c + 128, g)
+    pupil(ctx, '#f4ece2', 0, c + 84, g); pupil(ctx, '#a9c8d8', Math.floor(tick / 32) % 2, c + 128, g)
     const bx = c + 106 + Math.sin(tick / 32) * 15, by = g - 16 - jump * 26
     rect(ctx, INK, bx - 4, by - 3, 8, 6); rect(ctx, '#f4ece2', bx - 3, by - 2, 6, 4); rect(ctx, '#c4646a', bx - 1, by - 1, 2, 2)
   },
@@ -56,7 +69,7 @@ const PROPS = [
     put(ctx, block(92, 84, '#d8c8b4', '#a89684', 'amphi'), c - 100, g); label(ctx, 'AMPHI', c - 104, g - 96, '#fdf1e4', INK)
     sway(ctx, tree('#4f7a52', '#80a873'), c + 112, g, tick, 2.5, 1); sway(ctx, tree('#55693f', '#8fae6c'), c - 140, g, tick, 2.5, 3);
     leaves(ctx, c + 112, g, tick, '#80a873'); butterflies(ctx, c + 90, g, tick)
-    put(ctx, bench(), c + 108, g); put(ctx, pupil('#e8c372', 0), c - 96, g); put(ctx, pupil('#e0a6aa', 0), c - 78, g)
+    put(ctx, bench(), c + 108, g); pupil(ctx, '#e8c372', 0, c - 96, g); pupil(ctx, '#e0a6aa', 0, c - 78, g)
   },
   // 3 · le quartier d'affaires
   (ctx, c, g) => {
@@ -65,7 +78,7 @@ const PROPS = [
   },
   // 4 · le marché devant la mairie
   (ctx, c, g, tick) => {
-    put(ctx, parasol('#c4646a'), c - 126, g); put(ctx, parasol('#e8c372'), c - 84, g); put(ctx, parasol('#7f9c62'), c + 90, g); put(ctx, parasol('#a9668a'), c + 132, g)
+    stall(ctx, '#c4646a', 0, c - 126, g); stall(ctx, '#e8c372', 1, c - 84, g); stall(ctx, '#7f9c62', 2, c + 90, g); stall(ctx, '#a9668a', 3, c + 132, g)
     put(ctx, crates(), c - 58, g); put(ctx, crates(), c + 60, g); grill(ctx, c + 111, g, tick)
     bunting(ctx, c - 148, g - 92, 76, tick); bunting(ctx, c + 72, g - 92, 76, tick); label(ctx, 'MARCHÉ', c + 112, g - 70, '#e8c372', INK)
   },
@@ -103,7 +116,7 @@ const PROPS = [
   },
   // 9 · la terrasse des langues
   (ctx, c, g, tick) => {
-    put(ctx, house('#c9b0d4', '#5d6b8a'), c - 116, g); put(ctx, parasol('#5d8aa8'), c + 92, g); put(ctx, parasol('#e8c372'), c + 134, g); put(ctx, bench(), c - 66, g); put(ctx, pupil('#a9c8d8', 0), c - 72, g); put(ctx, pupil('#e0a6aa', Math.floor(tick / 30) % 2), c + 104, g)
+    put(ctx, house('#c9b0d4', '#5d6b8a'), c - 116, g); stall(ctx, '#5d8aa8', 0, c + 92, g); stall(ctx, '#e8c372', 1, c + 134, g); put(ctx, bench(), c - 66, g); pupil(ctx, '#a9c8d8', 0, c - 72, g); pupil(ctx, '#e0a6aa', Math.floor(tick / 30) % 2, c + 104, g)
     for (const [k, [word, dx, up, bg]] of [['HALLO', -108, 92, '#fdf8f2'], ['DANKE', 110, 84, '#f5dfa6'], ['A1', -142, 66, '#c4d5b2'], ['A2', 74, 106, '#f0c2c2']].entries()) label(ctx, word, c + dx, g - up + Math.round(Math.sin(tick / 26 + k * 2) * 3), bg, INK)
     for (let i = 0; i < 4; i++) { const t = ((tick * 0.4 + i * 27) % 108) / 108, x = c + 62 + i * 9 + Math.sin(t * 7) * 5, y = g - 40 - t * 70; rect(ctx, INK, x, y, 3, 3); rect(ctx, INK, x + 2, y - 7, 1, 8); rect(ctx, INK, x + 2, y - 7, 3, 2) }
   },

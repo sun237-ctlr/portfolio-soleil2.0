@@ -27,7 +27,9 @@ export function shell(room) {
   c.width = 400
   c.height = 220
   const g = c.getContext('2d')
-  const { r, poly, ell } = tools((color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h) })
+  const pen = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h) }
+  pen.ctx = g
+  const { r, poly, ell } = tools(pen)
   const [wall, motif, panel, floor, joint, kind] = SHELLS[room]
   r(wall, 0, 0, 400, 172)
   if (room === 'board') {
