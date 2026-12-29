@@ -3,30 +3,35 @@ import { drawText, textWidth } from './font'
 import { glow } from './light'
 
 const INK = '#24151c'
-// portes : [x, y, largeur, hauteur] dans la toile du bâtiment (160 × 180)
-const DOORS = { school: [70, 150, 16, 30], campus: [66, 152, 22, 28], office: [61, 157, 30, 23], townhall: [66, 148, 18, 28], arcade: [65, 146, 22, 26], aya: [69, 148, 24, 32], ohren: [70, 150, 20, 30], cyber: [66, 148, 26, 32] }
+// couleur des battants ; toutes les portes sont au même endroit : [x, y, largeur, hauteur]
+const DOOR = [67, 136, 26, 44]
+const LEAF = { school: '#4f7a5c', campus: '#3f5c6e', office: '#2f3a58', townhall: '#7a4c42', board: '#54444e', arcade: '#6a3f8a', servers: '#3a4260', mail: '#3f5c7a', aya: '#1f8a4c', ohren: '#56648a', cyber: '#3f4a68' }
 
 export function drawDoor(ctx, name, x, ground, open) {
-  const door = DOORS[name]
-  if (!door || open < 0.02) return
-  const [dx, dy, w, h] = door
+  if (!LEAF[name] || open < 0.02) return
+  const [dx, dy, w, h] = DOOR
   const left = Math.round(x) - 76 + dx, top = ground - 180 + dy
-  ctx.fillStyle = '#ffd98a'; ctx.fillRect(left, top, w, h)
-  ctx.fillStyle = '#fff3cc'; ctx.fillRect(left + 3, top + 3, w - 6, h - 3)
-  ctx.fillStyle = '#e0a860'; ctx.fillRect(left, top + h - 4, w, 4)
-  const leaf = Math.round((w / 2) * (1 - open * 0.85))
-  for (const lx of [left, left + w - leaf]) { ctx.fillStyle = INK; ctx.fillRect(lx, top, leaf, h); ctx.fillStyle = '#8a564a'; ctx.fillRect(lx + 1, top + 1, Math.max(0, leaf - 2), h - 1) }
+  const inner = ctx.createLinearGradient(0, top, 0, top + h)
+  inner.addColorStop(0, '#fff0c4'); inner.addColorStop(1, '#f0b060')
+  ctx.fillStyle = inner; ctx.fillRect(left, top, w, h - 4)
+  ctx.fillStyle = 'rgba(120,70,30,.35)'; ctx.fillRect(left, top + h - 14, w, 10)
+  // les battants pivotent vers l'intérieur
+  const leaf = (w / 2) * (1 - open * 0.82)
+  for (const [from, dir] of [[left, 1], [left + w, -1]]) {
+    ctx.fillStyle = LEAF[name]
+    ctx.beginPath(); ctx.moveTo(from, top); ctx.lineTo(from + dir * leaf, top + open * 3); ctx.lineTo(from + dir * leaf, top + h - 4 - open * 3); ctx.lineTo(from, top + h - 4); ctx.fill()
+    ctx.fillStyle = 'rgba(255,230,170,.5)'; if (leaf > 4) ctx.fillRect(from + (dir > 0 ? 2 : -leaf + 2), top + 7, leaf - 4, 15)
+  }
 }
 
 export function lightDoor(ctx, name, x, ground, open, tick) {
   if (open < 0.05) return
-  const door = DOORS[name]
-  const cx = door ? Math.round(x) - 76 + door[0] + door[2] / 2 : Math.round(x)
+  const cx = Math.round(x) - 76 + DOOR[0] + DOOR[2] / 2
   glow(ctx, cx, ground - 12, 34, 26, '255,210,130', 0.4 * open)
   glow(ctx, cx, ground + 3, 46, 9, '255,200,120', 0.6 * open)
   // flèche qui invite à entrer
   if (name === 'mail' || open < 0.9) return
-  const top = ground - (door ? 180 - door[1] - 7 : name === 'servers' ? 46 : 58) + Math.round(Math.sin(tick / 9) * 2)
+  const top = ground - 38 + Math.round(Math.sin(tick / 9) * 2)
   for (let i = 0; i < 5; i++) { ctx.fillStyle = INK; ctx.fillRect(cx - 6 + i, top + 4 - i - 1, 12 - i * 2, 3) }
   for (let i = 0; i < 4; i++) { ctx.fillStyle = '#ffd9a0'; ctx.fillRect(cx - 4 + i, top + 3 - i, 8 - i * 2, 1) }
 }

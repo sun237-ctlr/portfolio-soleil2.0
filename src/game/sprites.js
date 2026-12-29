@@ -2,7 +2,7 @@
 import { drawText, textWidth } from './font'
 import { figure, place } from './human'
 import { SOLEIL } from './cast'
-import { WINDOWS, paintBuilding } from './buildings'
+import { building } from './buildings'
 import { glow } from './light'
 import { relief } from './relief'
 import { rim } from './tint'
@@ -69,41 +69,28 @@ export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, lan
 
 /* ───────── Bâtiments (voir buildings.js) ───────── */
 const SIGNS = {
-  school: ['LYCÉE', 75, 144], campus: ['IUT DOUALA', 76, 83], office: ['DIGIPLUS', 76, 149], townhall: ['e-MAIRIE', 75, 96],
-  board: ['TASKFLOW', 78, 46], arcade: ['OBSIDIAN', 78, 60], servers: ['LOCAL AI', 77, 40], mail: ['CONTACT', 76, 76],
-  aya: ['AYA', 80, 132], ohren: ['OHREN', 80, 135], cyber: ['CYBERSÉCURITÉ', 80, 110],
+  school: ['LYCÉE', 80, 111], campus: ['IUT DOUALA', 80, 108], office: ['DIGIPLUS', 80, 111], townhall: ['e-MAIRIE', 80, 69],
+  board: ['TASKFLOW', 80, 103], arcade: ['OBSIDIAN', 80, 99], servers: ['LOCAL AI', 80, 113], mail: ['LA POSTE', 80, 110],
+  aya: ['AYA', 80, 108], ohren: ['OHREN', 80, 110], cyber: ['CYBERSÉCURITÉ', 80, 98],
 }
 
 // Parties animées, dessinées par-dessus l'image préparée. (l, t) = coin haut gauche.
 const LIVE = {
-  school(ctx, box, t) { box('#e8d5d0', 140, 90, 2, 90); box('#9caf88', 142, 90 + (Math.floor(t / 20) % 2), 14, 9) },
-  townhall(ctx, box, t) { box('#e8d5d0', 148, 84, 2, 96); box('#9caf88', 150, 84 + (Math.floor(t / 20) % 2), 9, 12) },
-  board(ctx, box, t) {
-    const col = ['#f0c2c2', '#f5dfa6', '#c4d5b2']
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - ((i + Math.floor(t / 45)) % 3); j++) { box(col[i], 30 + i * 34, 74 + j * 17, 28, 13); box('#8a7a74', 33 + i * 34, 78 + j * 17, 18, 1); box('#8a7a74', 33 + i * 34, 82 + j * 17, 12, 1) }
-  },
-  arcade(ctx, box, t) {
-    const x = 56 + (Math.floor(t / 2) % 38), y = 82 + Math.abs((Math.floor(t / 3) % 56) - 28)
-    box('#fdf8f2', x, y, 3, 3); box('#d4a5a5', 57, 100 + Math.floor(Math.sin(t / 20) * 8), 3, 12); box('#9caf88', 92, 96 - Math.floor(Math.sin(t / 20) * 8), 3, 12)
-    for (let i = 0; i < 8; i++) box((i + Math.floor(t / 12)) % 2 ? '#e8c372' : '#8b4b52', 48 + i * 8, 63, 3, 3)
-  },
-  servers(ctx, box, t) {
-    for (let k = 0; k < 3; k++) for (let j = 0; j < 8; j++) box((j * 3 + k + Math.floor(t / 12)) % 4 ? '#9caf88' : '#ffcf7a', 38 + k * 44, 79 + j * 12, 3, 2)
-  },
-  // le croissant des phases tourne autour du cycle
+  school(ctx, box, t) { box('#9caf88', 141.4, 40 + (Math.floor(t / 20) % 2), 13, 8) },
+  townhall(ctx, box, t) { box('#e8d5d0', 143, 46, 1.4, 34); box('#2f7a4f', 144.4, 46 + (Math.floor(t / 20) % 2), 4, 9); box('#c4444a', 148.4, 46, 4, 9); box('#eec04a', 152.4, 46 + (Math.floor(t / 20) % 2), 4, 9) },
+  board(ctx, box, t) { const k = Math.floor(t / 45) % 3; box('#fdf1e4', 29 + k * 9, 151, 7, 4) },
+  arcade(ctx, box, t) { for (let i = 0; i < 9; i++) if ((i + Math.floor(t / 12)) % 3 === 0) box('#fff3cc', 51 + i * 7, 34, 2, 2) },
+  servers(ctx, box, t) { for (let i = 0; i < 9; i++) box((i * 5 + Math.floor(t / 14)) % 4 ? '#7df0b0' : '#ffc76a', 22 + i * 14, 110, 2, 2); box(Math.floor(t / 30) % 2 ? '#ff8a80' : '#7a3a40', 135, 19, 2, 2) },
+  // le repère du cycle avance autour de la rosace
   aya(ctx, box, t) {
-    for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, on = i === Math.floor(t / 18) % 12; box(on ? '#fdf8f2' : ['#c4546e', '#f59e0b', '#22c55e'][Math.floor(i / 4)], Math.round(79 + Math.cos(a) * 17), Math.round(82 + Math.sin(a) * 17), on ? 5 : 3, on ? 5 : 3) }
+    for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, on = i === Math.floor(t / 18) % 12; box(on ? '#24151c' : ['#c4546e', '#f59e0b', '#22a85a'][Math.floor(i / 4)], Math.round(79 + Math.cos(a) * 15), Math.round(76 + Math.sin(a) * 15), on ? 3.5 : 2.5, on ? 3.5 : 2.5) }
   },
   // les ondes sonores à côté du casque
   ohren(ctx, box, t) {
     const n = Math.floor(t / 10) % 4
-    for (let i = 0; i < n; i++) for (const s of [-1, 1]) box('#f59e0b', 80 + s * (37 + i * 5), 62 - i * 3, 2, 8 + i * 6)
+    for (let i = 0; i < n; i++) for (const s of [-1, 1]) box('#f59e0b', 80 + s * (40 + i * 5) - 1, 42 - i * 3, 2, 8 + i * 6)
   },
-  cyber(ctx, box, t) {
-    box(Math.floor(t / 30) % 2 ? '#9cf0b8' : '#2f4a55', 79, 18, 4, 4)
-    for (let i = 0; i < 6; i++) box((i + Math.floor(t / 14)) % 3 ? '#9cf0b8' : '#ffcf7a', 62 + i * 7, 113, 3, 2)
-  },
-  mail(ctx, box, t) { if (Math.floor(t / 30) % 2) box('#fff0c4', 119, 82, 3, 11) },
+  cyber(ctx, box, t) { box(Math.floor(t / 30) % 2 ? '#e6fff0' : '#2f7a55', 125, 8, 2.4, 2.4) },
 }
 
 function drawSign(ctx, name, left, top) {
@@ -121,6 +108,8 @@ function drawSign(ctx, name, left, top) {
 }
 
 // x = centre, ground = niveau du sol
+const painter = (ctx, left, top) => (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }
+
 export function drawScene(ctx, name, x, ground, tick, lit) {
   if (name === 'start') {
     const img = sprite('start', 60, 120, (r) => { r('#e8d5d0', 14, 14, 4, 106); r('#e8c372', 12, 8, 8, 7); r('#9a8a84', 8, 114, 16, 6) })
@@ -129,43 +118,39 @@ export function drawScene(ctx, name, x, ground, tick, lit) {
     return
   }
   const left = Math.round(x) - 76, top = ground - 180
-  ctx.fillStyle = 'rgba(20,10,20,.28)'
-  ctx.fillRect(left + 18, ground - 2, 128, 4)
-  ctx.drawImage(rim(sprite(`${name}-${lit}`, 328, 360, (r) => paintBuilding(name, r, lit))), left, top, 164, 180)
-  LIVE[name]?.(ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
+  const { day, night } = building(name)
+  ctx.fillStyle = 'rgba(20,10,20,.22)'
+  ctx.beginPath(); ctx.ellipse(left + 82, ground, 76, 3.4, 0, 0, Math.PI * 2); ctx.fill()
+  ctx.drawImage(rim(day), left, top, 164, 180)
+  if (lit) { ctx.globalAlpha = 0.45; ctx.drawImage(night, left, top, 164, 180); ctx.globalAlpha = 1 }
+  LIVE[name]?.(ctx, painter(ctx, left, top), tick)
   drawSign(ctx, name, left, top)
 }
 
 // halos colorés des écrans et enseignes : [x, y, rayon x, rayon y, couleur]
 const SHINE = {
-  board: [[78, 92, 80, 60, '255,236,220']], arcade: [[76, 98, 44, 40, '150,120,255'], [78, 59, 48, 20, '255,160,190']],
-  servers: [[33, 120, 34, 70, '120,220,170'], [77, 112, 34, 80, '120,190,255'], [121, 120, 34, 70, '120,220,170']],
-  aya: [[80, 83, 46, 40, '255,160,190']], ohren: [[80, 62, 56, 30, '255,200,110']], cyber: [[80, 70, 44, 46, '110,240,180']],
-  townhall: [[75, 78, 40, 36, '255,220,160']], mail: [[76, 112, 48, 40, '255,200,170']], office: [[76, 33, 56, 16, '255,160,160']],
+  school: [80, 148, 70, 26, '255,200,120'], campus: [80, 146, 76, 28, '255,200,120'], office: [80, 100, 62, 80, '255,210,140'],
+  townhall: [80, 110, 70, 70, '255,220,160'], board: [80, 148, 70, 32, '255,220,160'], arcade: [80, 100, 70, 80, '170,130,255'],
+  servers: [80, 110, 74, 60, '110,210,210'], mail: [80, 148, 60, 28, '255,200,130'], aya: [80, 110, 62, 66, '255,180,170'],
+  ohren: [80, 100, 62, 70, '255,200,120'], cyber: [80, 60, 56, 56, '110,240,180'],
 }
 
 // appelé après le voile du soir : la lumière des fenêtres, des portes et des écrans
 export function lightScene(ctx, name, x, ground, night, tick) {
   if (!night || name === 'start') return
   const left = Math.round(x) - 76, top = ground - 180
-  for (const [wx, wy, ww, wh] of WINDOWS[name] || []) {
-    const x = left + wx, y = top + wy
-    ctx.globalAlpha = night
-    ctx.fillStyle = '#ffd27c'; ctx.fillRect(x, y, ww, wh)
-    ctx.fillStyle = '#ffe6ae'; ctx.fillRect(x, y, ww, wh * 0.45)
-    ctx.fillStyle = '#d98a5a'; ctx.fillRect(x, y, ww * 0.18, wh * 0.7); ctx.fillRect(x + ww * 0.82, y, ww * 0.18, wh * 0.7)
-    ctx.fillStyle = '#a8704a'; ctx.fillRect(x + ww / 2 - 0.5, y, 1, wh); ctx.fillRect(x, y + wh * 0.42, ww, 1)
-    ctx.globalAlpha = 1
-    glow(ctx, x + ww / 2, y + wh / 2, ww * 1.5, wh * 1.2, '255,190,100', 0.36 * night)
-  }
+  ctx.globalAlpha = night
+  ctx.drawImage(building(name).night, left, top, 164, 180)
+  ctx.globalAlpha = 1
   const pulse = 0.85 + 0.15 * Math.sin(tick / 17)
-  for (const [sx, sy, rx, ry, rgb] of SHINE[name] || []) glow(ctx, left + sx, top + sy, rx, ry, rgb, 0.3 * night * pulse)
-  if (['arcade', 'servers', 'board', 'aya', 'cyber'].includes(name)) LIVE[name](ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
+  const [hx, hy, rx, ry, rgb] = SHINE[name]
+  glow(ctx, left + hx, top + hy, rx, ry, rgb, 0.24 * night * pulse)
+  LIVE[name]?.(ctx, painter(ctx, left, top), tick)
   // l'enseigne reste éclairée
   const [, sx, sy] = SIGNS[name]
   ctx.globalAlpha = night
   drawSign(ctx, name, left, top)
   ctx.globalAlpha = 1
   glow(ctx, left + sx, top + sy, 46, 16, '255,220,170', 0.28 * night)
-  glow(ctx, left + 78, ground + 2, 66, 11, '255,190,110', 0.45 * night)
+  glow(ctx, left + 80, ground + 2, 66, 11, '255,190,110', 0.45 * night)
 }
