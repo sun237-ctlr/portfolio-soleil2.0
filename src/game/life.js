@@ -1,8 +1,7 @@
 // La vie du jeu : personnages qui parlent, poussière, étincelles, oiseaux.
 import { STEP } from './draw'
-import { sprite } from './sprites'
-import { paintResident } from './people'
-import { rim, tinted } from './tint'
+import { figure, place, still } from './human'
+import { NEIGHBOURS } from './cast'
 
 // Une réplique par étape, dans l'ordre du parcours. MODIFIEZ-LES ICI.
 export const DIALOGS = [
@@ -20,8 +19,12 @@ export const DIALOGS = [
   { who: { fr: 'Facteur', en: 'Postman' }, fr: 'Un message pour Soleil ? Je le porte !', en: 'A message for Soleil? I will carry it!', look: ['#55693f', '#76482f', 'cap'] },
 ]
 
-// Chacun a sa silhouette, son accessoire et son geste (voir people.js).
-export const person = (i, pose = 'idle') => sprite(`npc${i}-${pose}`, 48, 88, (r) => paintResident(r, i, pose))
+// Chacun a sa silhouette, son accessoire et son geste (voir cast.js).
+const posing = (i, mode, t) => ({
+  t: mode === 'wave' ? Math.floor(t / 3) * 3 : 0, breath: Math.round(Math.sin(t / 30 + i * 2) * 2) / 2, blink: (t + i * 71) % 230 > 222, flow: 0.08 + Math.round(Math.sin(t / 25 + i)) * 0.08, gait: 0,
+  ...(mode === 'act' ? { ...NEIGHBOURS[i].act, act: true } : mode === 'wave' ? { armR: 'wave', smile: true } : {}),
+})
+export const person = (i) => still(`npc${i}`, NEIGHBOURS[i], posing(i, 'idle', 40))
 
 export const npcX = (i) => i * STEP + 84
 
@@ -29,18 +32,18 @@ export const npcX = (i) => i * STEP + 84
 export function drawPeople(ctx, w, ground, cam, tick, waving = -1, progress = 0) {
   DIALOGS.forEach((_, i) => {
     const x = npcX(i) - cam
-    if (x < -30 || x > w + 30) return
-    const bob = Math.floor(tick / 30 + i) % 2
-    const pose = i === waving ? `wave${Math.floor(tick / 10) % 2}` : (tick + i * 47) % 200 > 130 ? 'act' : 'idle'
+    if (x < -40 || x > w + 40) return
+    const mode = i === waving ? 'wave' : (tick + i * 47) % 260 > 160 ? 'act' : 'idle'
     ctx.fillStyle = 'rgba(20,10,20,.28)'
-    ctx.fillRect(Math.round(x) - 8, ground - 1, 16, 3)
-    ctx.drawImage(tinted(rim(person(i, pose)), progress), Math.round(x) - 12, ground - 44 + bob, 24, 44)
+    ctx.beginPath(); ctx.ellipse(x, ground, 9, 2.2, 0, 0, Math.PI * 2); ctx.fill()
+    // ils se tournent vers l'arrivée de Soleil, à gauche
+    place(ctx, figure(`live${i}`, NEIGHBOURS[i], posing(i, mode, tick), progress), x, ground + 0.5, { flip: true })
   })
 }
 
 // petit signe au-dessus du personnage qui parle (le texte s'affiche dans la boîte de dialogue)
 export function drawMarker(ctx, ground, x, tick) {
-  const left = Math.round(x) - 8, top = ground - 58 + Math.round(Math.sin(tick / 12))
+  const left = Math.round(x) - 8, top = ground - 72 + Math.round(Math.sin(tick / 12))
   ctx.fillStyle = '#24151c'
   ctx.fillRect(left - 1, top - 1, 18, 11); ctx.fillRect(left + 6, top + 10, 4, 2)
   ctx.fillStyle = '#fdf8f2'

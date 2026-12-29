@@ -1,6 +1,7 @@
 // L'intérieur de chaque lieu : une salle de 200 × 110 dessinée par le code, avec un écran animé.
 import { drawText } from './font'
 import { drawHero } from './sprites'
+import { place } from './human'
 import { person } from './life'
 import { glow } from './light'
 import { rim } from './tint'
@@ -136,6 +137,6 @@ export function drawRoom(ctx, room, npc, tick) {
   box('rgba(20,10,20,.3)', 72, 101, 56, 2)
   put(table(room), 67, 69)
   box('rgba(20,10,20,.3)', 153, 103, 18, 2)
-  ctx.drawImage(rim(person(npc), false), 150, 60 + (Math.floor(tick / 30) % 2), 24, 44)
+  place(ctx, person(npc), 162, 104, { flip: true })
   drawHero(ctx, 40, 104, { walking: false, pos: 0, air: false, tick, facing: 1, shadow: 11 })(0)
 }

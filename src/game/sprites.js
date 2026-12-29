@@ -1,6 +1,7 @@
 // Pixel art dessiné par le code. Chaque image est préparée une fois, contournée, puis réutilisée.
 import { drawText, textWidth } from './font'
-import { paintHero } from './hero'
+import { figure, place } from './human'
+import { SOLEIL } from './cast'
 import { WINDOWS, paintBuilding } from './buildings'
 import { glow } from './light'
 import { relief } from './relief'
@@ -38,45 +39,32 @@ export function sprite(key, w, h, paint) {
 }
 
 
-/* ───────── Personnage (voir hero.js) ───────── */
-// jambes : [jambe arrière, jambe avant] = [décalage horizontal du pied, hauteur levée]
-const WALK = [[[-4, 0], [4, 0]], [[-2, 2], [2, 0]], [[0, 3], [0, 0]], [[4, 0], [-4, 0]], [[2, 0], [-2, 2]], [[0, 0], [0, 3]]]
-const RUN = [[[-7, 1], [7, 0]], [[-5, 4], [4, 1]], [[0, 6], [0, 0]], [[7, 0], [-7, 1]], [[4, 1], [-5, 4]], [[0, 0], [0, 6]]]
+/* ───────── Soleil (voir human.js et cast.js) ───────── */
+// l'allure passe en douceur de l'arrêt à la marche puis à la course
+const move = { gait: 0, run: 0, phase: 0, pos: 0, tick: 0 }
 
-export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, land, greet, cheer, tick, facing, shadow }) {
-  let key, pose
-  if (air) {
-    key = rise ? 'jump' : 'fall'
-    pose = rise ? { legs: [[-3, 5], [4, 3]], bob: 0, arm: 3, flap: 1, front: 'up' } : { legs: [[-4, 1], [4, 2]], bob: 0, arm: 3, flap: 3, front: 'up', back: 'up' }
-  } else if (walking && running) {
-    const i = ((Math.floor(pos / 11) % 6) + 6) % 6
-    key = `run${i}`; pose = { legs: RUN[i], bob: i % 3 === 1 ? -2 : 0, arm: [5, 3, 0, -5, -3, 0][i], flap: i % 2, run: true }
-  } else if (walking) {
-    const i = ((Math.floor(pos / 7) % 6) + 6) % 6
-    key = `walk${i}`; pose = { legs: WALK[i], bob: i % 3 === 1 ? -1 : 0, arm: [2, 1, 0, -2, -1, 0][i], flap: i % 2 }
-  } else if (cheer) {
-    const i = Math.floor(tick / 14) % 2
-    key = `cheer${i}`; pose = { legs: [[-3, 0], [3, 0]], bob: i, arm: 0, flap: i, front: 'up', back: 'up', smile: true }
-  } else if (greet) {
-    const i = Math.floor(tick / 10) % 2
-    key = `wave${i}`; pose = { legs: [[-1, 0], [1, 0]], bob: 0, arm: 0, flap: i, front: 'wave', smile: true }
-  } else {
-    const breath = Math.floor(tick / 36) % 2
-    const blink = tick % 190 > 182
-    key = `idle${breath}${blink}`; pose = { legs: [[-1, 0], [1, 0]], bob: breath, arm: 0, flap: 0, blink }
+export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, land, greet, cheer, tick, facing, shadow, progress }) {
+  const dt = Math.min(4, Math.max(0, tick - move.tick))
+  const step = Math.min(8, Math.abs(pos - move.pos))
+  const ease = (from, to, k) => from + (to - from) * Math.min(1, k * dt)
+  move.gait = ease(move.gait, walking && !air ? 1 : 0, 0.16)
+  move.run = ease(move.run, running ? 1 : 0, 0.1)
+  // le cycle avance avec la distance parcourue : les pieds ne patinent pas
+  move.phase += step / (44 + 34 * move.run)
+  move.tick = tick
+  move.pos = pos
+  const up = cheer ? 'up' : undefined
+  const pose = {
+    gait: move.gait, run: move.run, phase: move.phase, air, rise: rise ? 1 : 0, t: greet ? Math.floor(tick / 2) * 2 : 0,
+    breath: Math.round(Math.sin(tick / 26) * 2) / 2, blink: tick % 190 > 183, smile: greet || cheer,
+    armR: up || (greet ? 'wave' : undefined), armL: up, flow: Math.min(1, move.gait * (0.35 + move.run * 0.65) + (air ? 0.7 : 0) + Math.round(Math.sin(tick / 21)) * 0.08),
   }
-  const img = sprite(`hero-${key}`, 64, 96, (r) => paintHero(r, pose))
+  const img = figure(progress === undefined ? 'soleil-still' : 'soleil', SOLEIL, pose, progress)
   ctx.fillStyle = 'rgba(20,10,20,.3)'
-  ctx.fillRect(Math.round(x) - shadow, Math.round(ground) - 1, shadow * 2, 3)
+  ctx.beginPath(); ctx.ellipse(x, ground, shadow, 2.2, 0, 0, Math.PI * 2); ctx.fill()
   // étirement pendant l'impulsion, écrasement à l'atterrissage
-  const [sx, sy] = land > 0 ? [1 + land / 40, 1 - land / 44] : air && rise ? [0.93, 1.08] : [1, 1]
-  return (lift) => {
-    ctx.save()
-    ctx.translate(Math.round(x), Math.round(ground - lift) + 1)
-    ctx.scale((facing < 0 ? -1 : 1) * sx, sy)
-    ctx.drawImage(rim(img, facing < 0), -16, -47, 32, 48)
-    ctx.restore()
-  }
+  const [sx, sy] = land > 0 ? [1 + land / 60, 1 - land / 66] : air && rise ? [0.96, 1.05] : [1, 1]
+  return (lift) => place(ctx, img, x, ground - lift + 0.5, { flip: facing < 0, sx, sy })
 }
 
 /* ───────── Bâtiments (voir buildings.js) ───────── */

@@ -84,14 +84,14 @@ export default function Game({ lang }) {
     let held = 0, running = 0, land = 0, idle = 0, party = 0, allDone = false
     // téléphone : l'écran du jeu est en haut, les textes et les boutons en dessous
     const small = matchMedia('(max-width: 700px)')
-    const floor = () => h - (small.matches ? 24 : 40)
+    const floor = () => h - (small.matches ? 24 : 52)
     let raf, w = 0, h = 0, last = 0, tick = 0, y = 0, vy = 0, prev = 0, facing = 1, walking = 0, station = -1
 
     const resize = () => {
       const r = cv.getBoundingClientRect()
       const dpr = window.devicePixelRatio || 1
       const scale = small.matches
-        ? Math.min(2, Math.max(1, Math.round((r.height / 225) * dpr) / dpr))
+        ? Math.min(2, Math.max(1, Math.round((r.height / 208) * dpr) / dpr))
         : Math.max(2, Math.floor(r.height / 260))
       w = Math.ceil(r.width / scale)
       h = Math.ceil(r.height / scale)
@@ -217,7 +217,7 @@ export default function Game({ lang }) {
       const hop = cheer && y === 0 ? Math.abs(Math.sin(tick / 9)) * 5 : 0
       if (night) glow(ctx, me, ground - y - 24, 26, 32, '255,200,150', 0.22 * night)
       if (greeting || cheer) facing = 1
-      drawHero(ctx, me, ground, { walking: walking > 0, running: running > 0, pos, air: y > 0, rise: vy > 0, land, greet: greeting, cheer, tick, facing, shadow })(y + hop)
+      drawHero(ctx, me, ground, { walking: walking > 0, running: running > 0, pos, air: y > 0, rise: vy > 0, land, greet: greeting, cheer, tick, facing, shadow, progress })(y + hop)
       drawParticles(ctx, bits, cam, dt)
       drawForeground(ctx, w, h, ground, cam, tick, me + 30)
       if (banner) { drawBanner(ctx, me, ground, t.unlocked, banner.age); banner.age += dt }

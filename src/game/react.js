@@ -49,7 +49,7 @@ export function drawMail(ctx, x, ground, open, tick) {
 export function drawBanner(ctx, x, ground, text, age) {
   if (age > 110) return
   const rise = Math.min(1, age / 12)
-  const y = ground - 50 - Math.round(rise * 14)
+  const y = ground - 68 - Math.round(rise * 14)
   const half = Math.ceil(textWidth(text) / 2) + 6
   ctx.globalAlpha = Math.min(1, (110 - age) / 20)
   ctx.fillStyle = INK; ctx.fillRect(Math.round(x) - half - 1, y - 5, half * 2 + 2, 17)

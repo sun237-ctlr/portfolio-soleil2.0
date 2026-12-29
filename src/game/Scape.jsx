@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { drawSky } from './light'
 import { drawBank, drawWouri } from './douala'
 import { drawHero, drawScene } from './sprites'
+import { place } from './human'
 import { person } from './life'
 
 const still = { walking: false, pos: 0, air: false, tick: 0, facing: 1, shadow: 11 }
@@ -44,7 +45,7 @@ export function Horizon() {
       ctx.fillStyle = '#9caf88'; ctx.fillRect(0, ground, w, 4)
       ctx.fillStyle = '#4b2f33'; ctx.fillRect(0, ground + 4, w, h - ground - 4)
       drawHero(ctx, Math.round(w * 0.3), ground, { ...still, greet: true })(0)
-      ctx.drawImage(person(11), Math.round(w * 0.3) + 24, ground - 44, 24, 44)
+      place(ctx, person(11), Math.round(w * 0.3) + 36, ground, { flip: true })
     }
     const ro = new ResizeObserver(draw)
     ro.observe(cv)

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Building2, Flag, Gamepad2, GraduationCap, Headphones, HeartPulse, Landmark, Mail, School, Server, ShieldCheck, SquareKanban } from 'lucide-react'
 import { DIALOGS, person } from './life'
+import { SIZE } from './human'
 
 const ICONS = { start: Flag, school: School, campus: GraduationCap, office: Building2, townhall: Landmark, board: SquareKanban, arcade: Gamepad2, servers: Server, aya: HeartPulse, ohren: Headphones, cyber: ShieldCheck, mail: Mail }
 
@@ -27,10 +28,13 @@ function Portrait({ i }) {
   const ref = useRef(null)
   useEffect(() => {
     const ctx = ref.current.getContext('2d')
-    ctx.clearRect(0, 0, 36, 36)
-    ctx.drawImage(person(i), 6, 2, 36, 36, 0, 0, 36, 36)
+    ctx.clearRect(0, 0, 72, 72)
+    // la tête est à environ 57 unités au-dessus des pieds
+    const { W, FOOT, RES } = SIZE
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(person(i), (W / 2 - 11) * RES, (FOOT - 70) * RES, 24 * RES, 24 * RES, 0, 0, 72, 72)
   }, [i])
-  return <canvas ref={ref} width="36" height="36" />
+  return <canvas ref={ref} width="72" height="72" />
 }
 
 // la réplique s'écrit lettre par lettre (les lecteurs d'écran ont le texte complet à part)
