@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Download, Gamepad2, Mail, MapPin, Menu, Moon, Server, Sparkles, Sun, Trophy, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Cloud, Code2, Copy, Database, Download, Gamepad2, Mail, MapPin, Menu, Moon, Server, Sparkles, ShieldCheck, Sun, Trophy, X } from 'lucide-react'
 import Game from './game/Game.jsx'
 import { Face, Horizon, Vignette } from './game/Scape.jsx'
 import { playStage } from './game/stage'
 import { certifications, profile, projects, skills, timeline, ui } from './content'
 
 // même ordre que les projets ; les étapes du jeu correspondantes commencent à la 4e
-const SCENES = ['townhall', 'board', 'arcade', 'servers']
-const ICONS = { code: Code2, server: Server, database: Database, cloud: Cloud, spark: Sparkles }
+// même ordre que les projets de content.js ; AYA est montrée en premier sur la page
+const SCENES = ['townhall', 'board', 'arcade', 'servers', 'aya', 'ohren']
+const SHOWN = [...projects].sort((a, b) => (b.id === 'aya') - (a.id === 'aya'))
+const ICONS = { code: Code2, server: Server, database: Database, cloud: Cloud, spark: Sparkles, shield: ShieldCheck }
 
 // lucide-react ne fournit plus les logos de marques : l'icône GitHub est dessinée ici.
 const Github = ({ size = 18 }) => (
@@ -194,11 +196,11 @@ export default function App({ lang = 'fr' }) {
 
         <section id="work" className="wrap">
           <div className="head" data-reveal><h2>{t.workTitle}</h2><p>{t.workLead}</p></div>
-          {projects.map((p, i) => (
+          {SHOWN.map((p, i) => (
             <article id={`p-${p.id}`} className="project" key={p.id} data-reveal>
               <div className="visual">
-                <Vignette scene={SCENES[i]} />
-                <Diagram project={{ ...p, side: tr(p.side) }} label={t.archi} />
+                <Vignette scene={SCENES[projects.indexOf(p)]} />
+                <Diagram project={{ ...p, side: tr(p.side), flow: p.flow.map(tr) }} label={t.archi} />
               </div>
               <div className="body">
                 <p className="eyebrow">{String(i + 1).padStart(2, '0')} · {tr(p.kind)}</p>
@@ -210,7 +212,7 @@ export default function App({ lang = 'fr' }) {
                 <div className="actions">
                   {p.demo && <a className="btn btn-solid" href={p.demo} target="_blank" rel="noreferrer">{t.demo} <ArrowUpRight size={17} /></a>}
                   {p.code && <a className="btn" href={p.code} target="_blank" rel="noreferrer"><Github /> {t.code}</a>}
-                  {ready && <button className="btn" onClick={() => playStage(4 + i)}><Gamepad2 size={18} aria-hidden="true" /> {t.replay}</button>}
+                  {ready && <button className="btn" onClick={() => playStage(4 + projects.indexOf(p))}><Gamepad2 size={18} aria-hidden="true" /> {t.replay}</button>}
                 </div>
               </div>
             </article>

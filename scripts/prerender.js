@@ -15,7 +15,7 @@ writeFileSync(new URL('index.html', dist), swap(template, '<!--app-->', render('
 
 let en = swap(template, '<!--app-->', render('en'))
 en = swap(en, '<html lang="fr">', '<html lang="en">')
-en = swap(en, 'Portfolio de Nadia Soleil, développeuse full-stack à Douala : React, Node.js, Python, PostgreSQL et IA appliquée.', 'Portfolio of Nadia Soleil, full-stack developer in Douala: React, Node.js, Python, PostgreSQL and applied AI.')
+en = swap(en, 'Portfolio de Nadia Soleil, développeuse full-stack et étudiante en cybersécurité à Douala : React, Node.js, Python, PostgreSQL et IA appliquée.', 'Portfolio of Nadia Soleil, full-stack developer and cybersecurity student in Douala: React, Node.js, Python, PostgreSQL and applied AI.')
 en = swap(en, 'Nadia Soleil, développeuse full-stack à Douala', 'Nadia Soleil, full-stack developer in Douala')
 en = swap(en, '<meta property="og:title" content="Nadia Soleil, développeuse full-stack">', '<meta property="og:title" content="Nadia Soleil, full-stack developer">')
 en = swap(en, 'React, Node.js, Python, PostgreSQL et IA appliquée. Découvrez mes projets.', 'React, Node.js, Python, PostgreSQL and applied AI. See my projects.')

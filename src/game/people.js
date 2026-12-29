@@ -107,7 +107,7 @@ export function paintPerson(raw, o, dx = 0, dy = 0) {
   o.after?.(t, { k, handL, handR })
 }
 
-/* ───────── Les neuf habitants, dans l'ordre du parcours ───────── */
+/* ───────── Les douze habitants, dans l'ordre du parcours ───────── */
 export function paintResident(r, i, pose) {
   const act = pose === 'act'
   const wave = pose.startsWith('wave')
@@ -148,6 +148,20 @@ export function paintResident(r, i, pose) {
       after: ({ r: p }, { handL }) => { const [x, y] = act ? [24, 49] : handL; p('#2a1e28', x - 9, y - 5, 18, 10); p('#9cf0b8', x - 4, y - 3, 8, 6); p('#ff9ac2', x - 8, y - 1, 2, 2); p('#8fd8ff', x + 6, y - 1, 2, 2) },
     },
     null,
+    { // l'amie, son téléphone avec le calendrier
+      skin: 1, top: '#2f9a5e', skirt: '#c97c5d', hair: 'gele', hat: '#e8a33c', earrings: true, bare: true, armR: armR(act ? 'hold' : 'down'), mouth: 'smile',
+      after: ({ r: p }, { handR }) => { const [x, y] = handR; p('#2a1e28', x - 5, y - 8, 10, 14); p('#fdf8f2', x - 4, y - 7, 8, 12); for (let k = 0; k < 9; k++) p(k === 4 ? '#c4546e' : '#9caf88', x - 3 + (k % 3) * 2, y - 5 + Math.floor(k / 3) * 3, 1, 2) },
+    },
+    { // l'élève, casque sur les oreilles et cahier
+      skin: 2, top: '#e8a33c', hair: 'puff', armL: act ? 'hold' : 'down', armR: armR(act ? 'up' : 'down'), mouth: act ? 'smile' : mouth,
+      behindArm: ({ limb, ell }) => { limb('#453d5e', [[14, 13], [19, 3], [29, 3], [34, 13]], 1.2); for (const x of [13, 35]) { ell('#453d5e', x, 19, 3.6, 5.2); ell('#8fd8ff', x, 19, 2, 3.4) } },
+      after: ({ r: p }, { handL }) => { const [x, y] = handL; p('#5d8aa8', x - 5, y - 5, 11, 13); p('#fdf8f2', x - 3, y - 3, 8, 9); p('#8b4b52', x - 2, y - 1, 6, 1); p('#8a7a74', x - 2, y + 2, 4, 1) },
+    },
+    { // l'analyste : lunettes, badge et bouclier
+      skin: 1, top: '#2f4a55', hair: 'short', glasses: true, armL: 'down', armR: armR(act ? 'hold' : 'down'),
+      behindArm: ({ limb, r: p }) => { limb('#9cf0b8', [[20, 32], [24, 44], [28, 32]], 0.6); p('#fdf8f2', 21, 43, 7, 8); p('#2f4a55', 23, 45, 3, 3) },
+      after: ({ r: p, poly }, { handR }) => { const [x, y] = act ? [30, 46] : handR; poly('#9cf0b8', [[x - 6, y - 7], [x + 6, y - 7], [x + 5, y + 2], [x, y + 8], [x - 5, y + 2]]); poly('#2f4a55', [[x - 4, y - 5], [x + 4, y - 5], [x + 3, y + 1], [x, y + 5], [x - 3, y + 1]]); p('#9cf0b8', x - 2, y - 1, 4, 4); p('#9cf0b8', x - 1, y - 3, 2, 2) },
+    },
     { // le facteur et sa sacoche
       skin: 3, top: '#55693f', bottom: '#3d4a30', hair: 'cap', hat: '#55693f', armL: 'down', armR: armR(act ? 'hold' : 'down'),
       behindArm: ({ limb, r: p }) => { limb('#6b4a32', [[32, 33], [13, 56]], 1.2); p('#eec76a', 29, 38, 4, 3) },

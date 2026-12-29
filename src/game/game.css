@@ -102,7 +102,8 @@ button.pill[aria-pressed='true'] { background: #d4a5a5; color: #2b1b1b; }
   .hud .sound { right: 8px; min-width: 40px; justify-content: center; padding: 0; }
   .hud .sound span { display: none; }
   .hud a.pill { right: 56px; }
-  .map { --cell: calc((100vw - 20px) / 9); margin: 0 auto; background: none; flex: none; }
+  .map { --cell: calc((100vw - 20px) / 12); margin: 0 auto; background: none; flex: none; }
+  .map span { width: 20px; height: 20px; }
   .talk { position: static; transform: none; width: auto; margin: 0 10px; flex: none; }
   .talk canvas { width: 40px; height: 40px; }
   .talk p { font-size: 1.15rem; }

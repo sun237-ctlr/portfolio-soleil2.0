@@ -62,7 +62,7 @@ export default function Inside({ station, index, lang, onClose }) {
           {p && (
             <>
               <ul className="done">{tr(p.highlights).map((x) => <li key={x}>{x}</li>)}</ul>
-              <ol className="flow" aria-label={ui[lang].archi}>{p.flow.map((x) => <li key={x}>{x}</li>)}</ol>
+              <ol className="flow" aria-label={ui[lang].archi}>{p.flow.map(tr).map((x) => <li key={x}>{x}</li>)}</ol>
               <ul className="tags">{p.tech.map((x) => <li key={x}>{x}</li>)}</ul>
               <a className="pill solid" href={`#p-${p.id}`} onClick={onClose}>{t.more} <ArrowRight size={15} /></a>
             </>

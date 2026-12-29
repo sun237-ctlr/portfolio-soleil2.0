@@ -4,7 +4,7 @@ import { glow } from './light'
 
 const INK = '#24151c'
 // portes : [x, y, largeur, hauteur] dans la toile du bâtiment (160 × 180)
-const DOORS = { school: [70, 150, 16, 30], campus: [66, 152, 22, 28], office: [61, 157, 30, 23], townhall: [66, 148, 18, 28], arcade: [65, 146, 22, 26] }
+const DOORS = { school: [70, 150, 16, 30], campus: [66, 152, 22, 28], office: [61, 157, 30, 23], townhall: [66, 148, 18, 28], arcade: [65, 146, 22, 26], aya: [69, 148, 24, 32], ohren: [70, 150, 20, 30], cyber: [66, 148, 26, 32] }
 
 export function drawDoor(ctx, name, x, ground, open) {
   const door = DOORS[name]

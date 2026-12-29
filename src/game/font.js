@@ -9,8 +9,11 @@ const G = {
   S: '01111 10000 10000 01110 00001 00001 11110', T: '11111 00100 00100 00100 00100 00100 00100', U: '10001 10001 10001 10001 10001 10001 01110',
   V: '10001 10001 10001 10001 10001 01010 00100', W: '10001 10001 10001 10101 10101 10101 01010', X: '10001 10001 01010 00100 01010 10001 10001',
   Y: '10001 10001 01010 00100 00100 00100 00100', Z: '11111 00001 00010 00100 01000 10000 11111', '-': '00000 00000 00000 11111 00000 00000 00000',
+  1: '00100 01100 00100 00100 00100 00100 01110', 2: '01110 10001 00001 00110 01000 10000 11111',
   '+': '00000 00100 00100 11111 00100 00100 00000', '=': '00000 00000 11111 00000 11111 00000 00000',
 }
+
+const ACCENT = { É: 'E', È: 'E', Ê: 'E', À: 'A', Ç: 'C' }
 
 export const textWidth = (text) => text.length * 6 - 1
 
@@ -20,9 +23,12 @@ export function drawText(ctx, text, cx, y, color) {
   const top = Math.round(y)
   ctx.fillStyle = color
   for (const char of text.toUpperCase()) {
-    const glyph = G[char === 'É' ? 'E' : char]
+    const glyph = G[ACCENT[char] || char]
     glyph?.split(' ').forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === '1') ctx.fillRect(x + i, top + j, 1, 1) })
     if (char === 'É') { ctx.fillRect(x + 3, top - 2, 1, 1); ctx.fillRect(x + 2, top - 1, 1, 1) }
+    if (char === 'À' || char === 'È') { ctx.fillRect(x + 1, top - 2, 1, 1); ctx.fillRect(x + 2, top - 1, 1, 1) }
+    if (char === 'Ê') { ctx.fillRect(x + 2, top - 2, 1, 1); ctx.fillRect(x + 1, top - 1, 1, 1); ctx.fillRect(x + 3, top - 1, 1, 1) }
+    if (char === 'Ç') { ctx.fillRect(x + 2, top + 7, 1, 1); ctx.fillRect(x + 1, top + 8, 1, 1) }
     x += 6
   }
 }

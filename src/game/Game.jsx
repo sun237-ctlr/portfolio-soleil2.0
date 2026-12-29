@@ -18,7 +18,7 @@ import './game.css'
 
 const HD = 2
 const PX = 3 // pixels de défilement pour un pixel du jeu
-const SCENE = ['townhall', 'board', 'arcade', 'servers']
+const SCENE = ['townhall', 'board', 'arcade', 'servers', 'aya', 'ohren']
 
 function stations(lang) {
   const tr = (v) => (typeof v === 'object' && !Array.isArray(v) ? v[lang] : v)
@@ -29,6 +29,7 @@ function stations(lang) {
     step(1, 'campus'),
     step(2, 'office'),
     ...projects.map((p, i) => ({ scene: SCENE[i], label: tr(p.kind), title: p.title, text: tr(p.summary), tags: p.tech.slice(0, 4), link: `#p-${p.id}`, project: p })),
+    step(4, 'cyber'),
     { scene: 'mail', label: tr({ fr: 'Fin du niveau', en: 'End of level' }), title: ui[lang].contactTitle, text: ui[lang].contactLead, tags: [], link: '#contact', end: true },
   ]
 }
@@ -36,6 +37,7 @@ function stations(lang) {
 // Objets à ramasser, entre les étapes. Un sur deux est en hauteur : il faut sauter.
 const ITEMS = ['HTML', 'CSS', 'JS', 'React', 'Node', 'Python', 'SQL', 'Git', 'Flask', 'Docker', 'FastAPI', 'Ollama']
   .map((name, i) => ({ name, x: STEP * (i < 8 ? i : i - 8 + 0.3) + (i < 8 ? 150 : 180), high: i % 2 === 1 }))
+  .concat({ name: 'Expo', x: STEP * 8 + 150, high: false }, { name: 'IAM', x: STEP * 9 + 150, high: true })
 
 export default function Game({ lang }) {
   const t = ui[lang].game
@@ -153,7 +155,7 @@ export default function Game({ lang }) {
       drawWouri(ctx, w, h, ground, cam, tick, progress)
 
       sctx.clearRect(0, 0, w, h)
-      drawBank(sctx, w, ground, cam, 8 * STEP - 104 - cam)
+      drawBank(sctx, w, ground, cam, (list.length - 1) * STEP - 104 - cam)
       drawWorlds(sctx, w, ground, cam, tick)
       drawStreet(sctx, w, ground, cam, tick)
       const seen = []

@@ -190,6 +190,47 @@ const PAINT = {
     }
     for (const [c, x1, x2] of [['#c4646a', 70, 150], ['#8fd8ff', 160, 236], ['#e8c372', 84, 230]]) for (let x = x1; x < x2; x++) r(c, x, Math.round(350 + Math.sin(((x - x1) / (x2 - x1)) * Math.PI) * 8), 2, 3)
   },
+  // le pavillon AYA : dôme, grande rosace du cycle, aux couleurs de l'application
+  aya({ r, ell, wall, win, door, bush, cornice }, lit) {
+    ell('#1f8a4c', 160, 110, 66, 46); ell('#22a85a', 152, 102, 48, 32); ell('#6fd495', 136, 90, 16, 9); r('#f59e0b', 156, 46, 8, 22); ell('#fbbf4a', 160, 44, 9, 9); ell('#fff3cc', 157, 41, 3, 3)
+    wall(40, 132, 232, 228, ['#f6e3d3', '#d2ae98', '#fff3e6', '#e4c6b0'])
+    cornice(36, 126, 244, '#c97c5d', '#e9a283', '#9a5a42')
+    ell('#c97c5d', 160, 166, 48, 48); ell('#fdf8f2', 160, 166, 43, 43); ell('#f8d8dc', 160, 166, 26, 26)
+    ell('#c4546e', 160, 168, 12, 13); r('#c4546e', 158, 146, 4, 14); ell('#f0a0b0', 156, 164, 3, 5)
+    for (const x of [56, 232]) { win(x, 156, 22, 38, lit, { arch: true, curtain: '#f0a0b0' }); win(x, 232, 22, 34, lit, { curtain: '#9caf88', flowers: true }) }
+    for (const x of [96, 196]) win(x, 236, 22, 34, lit, { arch: true, curtain: '#f59e0b' })
+    cornice(40, 284, 232, '#fdf8f2', '#ffffff', '#d2ae98')
+    door(138, 296, 46, 64, ['#22a85a', '#15693a', '#5cc888'])
+    for (const [x, rx] of [[66, 18], [104, 13], [216, 13], [254, 19]]) bush(x, 352, rx, '#f0a0b0')
+  },
+  // l'atelier d'allemand : pignon, grand casque sur le toit
+  ohren({ r, ell, limb, poly, wall, tiles, win, door, bush, cornice }, lit) {
+    wall(52, 208, 208, 152, ['#f7dfa0', '#d3b264', '#fff0c4', '#e4c478'])
+    tiles(40, 208, 236, 42, 34, ['#5d6b8a', '#424d69', '#8794b4'])
+    limb('#453d5e', [[104, 138], [108, 100], [132, 82], [160, 76], [188, 82], [212, 100], [216, 138]], 7); limb('#6a5e88', [[108, 112], [120, 92], [144, 80], [168, 79]], 2)
+    for (const x of [104, 216]) { ell('#453d5e', x, 138, 19, 27); ell('#f59e0b', x, 138, 11, 18); ell('#ffd27a', x - 3, 132, 4, 6) }
+    cornice(52, 214, 208, '#fdf8f2', '#ffffff', '#cbb49f')
+    for (const x of [68, 110, 192, 226]) win(x, 232, 20, 34, lit, { curtain: '#c4646a' })
+    for (const x of [70, 224]) win(x, 298, 24, 34, lit, { shutters: '#c4646a', flowers: true })
+    door(140, 300, 40, 60, ['#5d6b8a', '#424d69', '#8794b4'])
+    poly('#c4646a', [[126, 286], [194, 286], [202, 298], [118, 298]]); r('#dc9693', 126, 286, 68, 3); for (let x = 120; x < 198; x += 12) r('#fdf8f2', x, 294, 6, 6)
+    bush(46, 352, 14, '#f5dfa6'); bush(272, 352, 15, '#f0c2c2')
+  },
+  // la licence en cybersécurité : bouclier et cadenas
+  cyber({ r, ell, limb, poly, wall, win, door, bush, cornice }, lit) {
+    r('#545c74', 158, 36, 6, 60); r('#9aa3b8', 159, 36, 2, 60); for (const y of [52, 66]) { r('#545c74', 144, y, 34, 3) }
+    wall(36, 140, 240, 220, ['#4a6a74', '#324a54', '#6f929c', '#3f5c66'])
+    cornice(30, 130, 254, '#2f4a55', '#557884', '#1f323a')
+    poly('#9cf0b8', [[116, 92], [204, 92], [200, 160], [160, 200], [120, 160]]); poly('#1f323a', [[124, 100], [196, 100], [193, 156], [160, 190], [127, 156]]); poly('#2f4a55', [[124, 100], [160, 100], [160, 190], [127, 156]])
+    limb('#c9d0e0', [[145, 140], [146, 124], [160, 116], [174, 124], [175, 140]], 3.6); r('#eec76a', 139, 138, 42, 32); r('#fbe0a0', 139, 138, 42, 4); r('#b88a3c', 139, 164, 42, 6); ell('#1f323a', 160, 151, 5, 5); r('#1f323a', 158, 152, 4, 11)
+    for (const x of [54, 82, 216, 244]) { win(x, 164, 20, 34, lit, { curtain: '#2f4a55' }); win(x, 222, 20, 34, lit, { curtain: '#557884' }) }
+    r('#1c2a30', 118, 222, 84, 16); for (let x = 124; x < 196; x += 14) r('#9cf0b8', x, 228, 6, 3)
+    cornice(36, 274, 240, '#c9d0e0', '#fdf8f2', '#8b8fa4')
+    for (const x of [58, 96, 204, 242]) win(x, 298, 20, 34, lit, { curtain: '#2f4a55' })
+    door(134, 296, 50, 64, ['#545c74', '#2f374e', '#8b8fa4'])
+    r('#9cf0b8', 192, 322, 8, 12); r('#1c2a30', 194, 324, 4, 4)
+    bush(46, 354, 13, '#9cf0b8'); bush(268, 354, 13, '#9cf0b8')
+  },
   mail({ r, ell, poly, bush }) {
     r('#6b4a40', 144, 264, 16, 96); r('#8a6258', 144, 264, 5, 96); for (let y = 272; y < 356; y += 12) r('#4a2f2a', 151, y, 6, 1)
     ell('#d4a5a5', 153, 214, 45, 30); r('#d4a5a5', 108, 214, 90, 52); ell('#eebcbc', 142, 208, 26, 20); poly('#b76f70', [[186, 200], [198, 216], [198, 266], [186, 266]])

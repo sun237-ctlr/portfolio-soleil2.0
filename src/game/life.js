@@ -14,6 +14,9 @@ export const DIALOGS = [
   { who: { fr: 'Collègue', en: 'Teammate' }, fr: 'La tâche est à qui ? Regarde le tableau.', en: 'Whose task is it? Check the board.', look: ['#d98a45', '#8a5a3c', 'puff'] },
   { who: { fr: 'Joueur', en: 'Player' }, fr: 'Encore une partie de Snake !', en: 'One more game of Snake!', look: ['#8a6fb0', '#94603f', 'cap'] },
   { who: { fr: 'Robot', en: 'Robot' }, fr: 'Je tourne en local. Aucun nuage.', en: 'I run locally. No cloud needed.', look: 'robot' },
+  { who: { fr: 'Amie', en: 'Friend' }, fr: 'Je suis mon cycle en français ou en anglais.', en: 'I track my cycle in French or English.', look: ['#2f9a5e', '#8a5a3c', 'wrap'] },
+  { who: { fr: 'Élève', en: 'Learner' }, fr: 'Guten Tag ! On révise la leçon ?', en: 'Guten Tag! Shall we review the lesson?', look: ['#e8a33c', '#94603f', 'puff'] },
+  { who: { fr: 'Analyste', en: 'Analyst' }, fr: 'Identifiez-vous. Ici, on vérifie tout.', en: 'Please sign in. Here, we check everything.', look: ['#2f4a55', '#6e4630', 'short'] },
   { who: { fr: 'Facteur', en: 'Postman' }, fr: 'Un message pour Soleil ? Je le porte !', en: 'A message for Soleil? I will carry it!', look: ['#55693f', '#76482f', 'cap'] },
 ]
 

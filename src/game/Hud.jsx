@@ -1,9 +1,9 @@
 // Interface du jeu : mini-carte et boîte de dialogue.
 import { useEffect, useRef, useState } from 'react'
-import { Building2, Flag, Gamepad2, GraduationCap, Landmark, Mail, School, Server, SquareKanban } from 'lucide-react'
+import { Building2, Flag, Gamepad2, GraduationCap, Headphones, HeartPulse, Landmark, Mail, School, Server, ShieldCheck, SquareKanban } from 'lucide-react'
 import { DIALOGS, person } from './life'
 
-const ICONS = { start: Flag, school: School, campus: GraduationCap, office: Building2, townhall: Landmark, board: SquareKanban, arcade: Gamepad2, servers: Server, mail: Mail }
+const ICONS = { start: Flag, school: School, campus: GraduationCap, office: Building2, townhall: Landmark, board: SquareKanban, arcade: Gamepad2, servers: Server, aya: HeartPulse, ohren: Headphones, cyber: ShieldCheck, mail: Mail }
 
 export function MiniMap({ list, current, goTo, label }) {
   return (

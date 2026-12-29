@@ -93,7 +93,30 @@ const PROPS = [
     for (const y of [g - 22, g - 12]) rect(ctx, '#6b6f86', c - 150, y, 300, 1)
     rect(ctx, '#1c1f2c', c - 150, g - 3, 300, 2)
   },
-  // 8 · le quai du Wouri
+  // 8 · le jardin d'AYA
+  (ctx, c, g, tick) => {
+    sway(ctx, tree('#5a7a58', '#8fb088', '#f0a0b8'), c - 112, g, tick, 2.5, 1); sway(ctx, tree('#5a7a58', '#8fb088', '#f0a0b8'), c + 120, g, tick, 2.5, 3)
+    put(ctx, bench(), c - 72, g); put(ctx, planter(), c + 62, g); put(ctx, planter(), c - 142, g); put(ctx, lantern(), c + 82, g)
+    butterflies(ctx, c - 90, g, tick); butterflies(ctx, c + 80, g, tick + 70); leaves(ctx, c - 112, g, tick, '#f0a0b8')
+    bunting(ctx, c - 148, g - 108, 76, tick); bunting(ctx, c + 72, g - 108, 76, tick)
+    label(ctx, 'BIEN-ÊTRE', c - 108, g - 40, '#fdf8f2', INK)
+  },
+  // 9 · la terrasse des langues
+  (ctx, c, g, tick) => {
+    put(ctx, house('#c9b0d4', '#5d6b8a'), c - 116, g); put(ctx, parasol('#5d8aa8'), c + 92, g); put(ctx, parasol('#e8c372'), c + 134, g); put(ctx, bench(), c - 66, g); put(ctx, pupil('#a9c8d8', 0), c - 72, g); put(ctx, pupil('#e0a6aa', Math.floor(tick / 30) % 2), c + 104, g)
+    for (const [k, [word, dx, up, bg]] of [['HALLO', -108, 92, '#fdf8f2'], ['DANKE', 110, 84, '#f5dfa6'], ['A1', -142, 66, '#c4d5b2'], ['A2', 74, 106, '#f0c2c2']].entries()) label(ctx, word, c + dx, g - up + Math.round(Math.sin(tick / 26 + k * 2) * 3), bg, INK)
+    for (let i = 0; i < 4; i++) { const t = ((tick * 0.4 + i * 27) % 108) / 108, x = c + 62 + i * 9 + Math.sin(t * 7) * 5, y = g - 40 - t * 70; rect(ctx, INK, x, y, 3, 3); rect(ctx, INK, x + 2, y - 7, 1, 8); rect(ctx, INK, x + 2, y - 7, 3, 2) }
+  },
+  // 10 · le campus cyber
+  (ctx, c, g, tick) => {
+    put(ctx, block(70, 74, '#8fa4ac', '#5f767e', 'cyber'), c - 112, g); put(ctx, antenna(), c + 130, g); put(ctx, desk('#9cf0b8'), c + 76, g); put(ctx, cooler(), c + 104, g); put(ctx, planter(), c - 64, g)
+    for (let x = c - 150; x < c + 150; x += 12) rect(ctx, '#4a5a68', x, g - 18, 1, 18)
+    rect(ctx, '#4a5a68', c - 150, g - 18, 300, 1); rect(ctx, '#4a5a68', c - 150, g - 10, 300, 1)
+    for (const dx of [-138, -90, 66, 126]) { rect(ctx, INK, c + dx - 1, g - 17, 8, 7); rect(ctx, '#eec76a', c + dx, g - 16, 6, 5); rect(ctx, '#c9d0e0', c + dx + 1, g - 20, 1, 4); rect(ctx, '#c9d0e0', c + dx + 4, g - 20, 1, 4); rect(ctx, '#c9d0e0', c + dx + 1, g - 20, 4, 1) }
+    label(ctx, 'LICENCE', c - 112, g - 88, '#9cf0b8', INK)
+    for (let i = 0; i < 8; i++) rect(ctx, 'rgba(156,240,184,.6)', c + 70 + i * 11, g - 112 + ((tick * 0.7 + i * 23) % 60), 2, 4)
+  },
+  // 11 · le quai du Wouri
   (ctx, c, g, tick) => {
     put(ctx, boat(), c - 100, g, 8 + Math.round(Math.sin(tick / 28))); put(ctx, boat(), c + 112, g, 9 + Math.round(Math.sin(tick / 33 + 2)))
     for (let x = c - 150; x <= c + 148; x += 27) rect(ctx, '#8a6248', x, g - 16, 3, 16)
@@ -124,6 +147,9 @@ const FLOORS = [
   ['#b98458', '#d8a878', '#80543a', '#5e3c2c', 'planks'], // terrasse en bois
   ['#ff7ab0', '#ffb3d2', '#231c36', '#372b52', 'tiles'], // rue des néons
   ['#7b849c', '#aab3cc', '#2a2e40', '#454b64', 'grid'], // caillebotis
+  ['#e0a6aa', '#f4c8cc', '#8a5560', '#a87078', 'stones'], // jardin
+  ['#e8c372', '#f7dfa0', '#6a5a48', '#8a765c', 'tiles'], // terrasse
+  ['#6fd0a8', '#a8ecd0', '#1f3036', '#35505a', 'grid'], // campus cyber
   ['#a67c5b', '#caa07a', '#6b4a32', '#4a3020', 'planks'], // ponton
 ]
 
@@ -155,6 +181,9 @@ export function lightWorlds(ctx, w, ground, cam, night, tick) {
     if (i === 3) for (const dx of [-120, -76, 68, 112]) for (let k = 0; k < 4; k++) rect(ctx, `rgba(255,214,130,${(0.85 * night).toFixed(2)})`, c + dx - 14 + ((k * 11) % 24), ground - 80 + k * 18, 6, 4)
     if (i === 4) for (const dx of [-126, -84, 90, 132]) at(dx, 34, 22, 20, '255,190,100', 0.55 * night)
     if (i === 5) for (let k = 0; k <= 12; k++) { const x = -148 + k * 24.5, up = 100 - Math.abs(Math.sin((k / 12) * Math.PI * 3)) * 9; rect(ctx, '#fff0c4', c + x, ground - up, 2, 3); at(x, up - 1, 7, 7, '255,210,130', 0.85 * night) }
-    if (i === 8) for (const dx of [-134, -56, 60, 140]) { at(dx, 37, 24, 24, '255,200,110', 0.8 * night); at(dx, -3, 26, 6, '255,190,100', 0.5 * night) }
+    if (i === 8) for (const dx of [-142, 82]) at(dx, 37, 24, 24, '255,170,180', 0.7 * night)
+    if (i === 9) for (const dx of [-107, 92, 134]) at(dx, 26, 24, 20, '255,200,110', 0.55 * night)
+    if (i === 10) for (const dx of [-112, 76]) at(dx, 30, 30, 26, '110,240,180', 0.4 * night)
+    if (i === 11) for (const dx of [-134, -56, 60, 140]) { at(dx, 37, 24, 24, '255,200,110', 0.8 * night); at(dx, -3, 26, 6, '255,190,100', 0.5 * night) }
   })
 }

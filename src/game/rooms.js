@@ -16,7 +16,7 @@ export function drawRoom(ctx, room, npc, tick) {
   const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h) }
   const text = (s, x, y, c) => drawText(ctx, s, x, y, c)
   const put = (img, x, y) => ctx.drawImage(rim(img), x, y, img.width / 2, img.height / 2)
-  const night = room === 'arcade' || room === 'servers'
+  const night = room === 'arcade' || room === 'servers' || room === 'cyber'
   ctx.drawImage(shell(room), 0, 0, 200, 110)
 
   // l'écran (ou le tableau) au mur : ombre portée, cadre biseauté
@@ -70,6 +70,29 @@ export function drawRoom(ctx, room, npc, tick) {
     box('#fdf8f2', bx, by, 4, 4)
     box('#ff9ac2', 51, Math.min(55, Math.max(13, by - 6)), 4, 16); box('#8fd8ff', 145, Math.min(55, Math.max(13, by - 5)), 4, 16)
     text('PONG', 100, 61, '#9cf0b8')
+  } else if (room === 'aya') {
+    // le calendrier du cycle : le jour courant avance à travers les phases
+    box('#22a85a', 47, 11, 106, 11); text('MON CYCLE', 100, 13, '#fdf8f2')
+    const today = Math.floor(tick / 18) % 28
+    for (let d = 0; d < 28; d++) {
+      const x = 58 + (d % 7) * 12, y = 26 + Math.floor(d / 7) * 11
+      if (d === today) box(INK, x - 1, y - 1, 11, 10)
+      box(d < 5 ? '#c4546e' : d < 11 ? '#f4d8c8' : d < 16 ? '#f59e0b' : '#c4d5b2', x, y, 9, 8)
+    }
+  } else if (room === 'ohren') {
+    box('#453d5e', 47, 11, 106, 11); text('LEÇON A1', 100, 13, '#fdf8f2')
+    const [de, fr] = [['HALLO !', 'SALUT'], ['DANKE', 'MERCI'], ['BIS BALD', 'À BIENTÔT']][Math.floor(tick / 110) % 3]
+    text(de, 100, 27, INK); text(fr, 100, 40, '#8a7a74')
+    box('#f59e0b', 56, 55, 9, 9); for (let i = 0; i < 4; i++) box('#fdf8f2', 59 + i, 56 + i, 1, 7 - i * 2)
+    for (let i = 0; i < 26; i++) { const tall = 2 + Math.round(Math.abs(Math.sin(i * 1.7 + tick / 9) * Math.sin(i / 3)) * 11); box(i < (tick / 4) % 26 ? '#f59e0b' : '#cbb9ae', 70 + i * 3, 60 - tall / 2, 2, tall) }
+  } else if (room === 'cyber') {
+    box('#10201c', 47, 11, 106, 60)
+    const t = tick % 180, open = t > 90
+    // le cadenas reste fermé tant que l'identité n'est pas vérifiée
+    box('#c9d0e0', 65, open ? 21 : 25, 3, 15); box('#c9d0e0', 77, 25, 3, open ? 6 : 15); box('#c9d0e0', 65, open ? 20 : 24, 15, 3)
+    box('#eec76a', 61, 38, 23, 18); box('#10201c', 71, 43, 3, 7)
+    for (let i = 0; i < 4; i++) if (t > 14 + i * 16) box('#9cf0b8', 92, 22 + i * 8, Math.min([44, 52, 34, 48][i], (t - 14 - i * 16) * 3), 3)
+    text(open ? 'ACCÈS OK' : 'VÉRIFICATION', 100, 61, open ? '#9cf0b8' : '#ffcf7a')
   } else {
     box('#1c1f2c', 47, 11, 106, 60)
     const t = tick % 200
@@ -87,6 +110,9 @@ export function drawRoom(ctx, room, npc, tick) {
   else if (room === 'townhall') { put(flag(), 8, 32); put(clock(), 27, 19); put(cabinet(), 174, 48); put(flag(), 158, 32) }
   else if (room === 'board') { put(cork(), 5, 16); put(bookshelf(), 6, 44); put(cork(), 163, 14); put(bigPlant(), 172, 46) }
   else if (room === 'arcade') { put(cabinetGame('#6a3a8a', '#ff9ac2'), 4, 28); put(cabinetGame('#2a5a8a', '#8fd8ff'), 172, 28) }
+  else if (room === 'aya') { put(window_('tree'), 5, 16); put(bigPlant(), 4, 52); put(window_('tree'), 161, 16); put(bigPlant(), 172, 46) }
+  else if (room === 'ohren') { put(cork(), 5, 16); put(bookshelf(), 6, 44); put(window_('city'), 161, 14); put(coffee(), 170, 50) }
+  else if (room === 'cyber') { put(rack(3), 3, 18); put(pc('#1f5a48'), 2, 56); put(rack(9), 154, 24); put(rack(13), 173, 18) }
   else { put(rack(1), 3, 18); put(rack(5), 22, 24); put(rack(9), 154, 24); put(rack(13), 173, 18) }
   if (room === 'townhall' || room === 'school' || room === 'campus') {
     // aiguilles de l'horloge
@@ -95,7 +121,7 @@ export function drawRoom(ctx, room, npc, tick) {
   if (room === 'servers') for (const [x, y] of [[3, 18], [22, 24], [154, 24], [173, 18]]) for (let j = 0; j < 9; j++) box((j * 3 + x + Math.floor(tick / 11)) % 4 ? '#9cf0b8' : '#ffcf7a', x + 14, y + 7.5 + j * 6.5, 1.5, 1.5)
 
   // les lampes et leur lumière
-  const bulb = { school: '#55693f', campus: '#545c74', office: '#c4646a', townhall: '#8b4b52', board: '#e8a33c', arcade: '#4a3a70', servers: '#545c74' }[room]
+  const bulb = { school: '#55693f', campus: '#545c74', office: '#c4646a', townhall: '#8b4b52', board: '#e8a33c', arcade: '#4a3a70', servers: '#545c74', aya: '#c97c5d', ohren: '#5d6b8a', cyber: '#545c74' }[room]
   for (const x of [20, 180]) {
     if (night) { glow(ctx, x, 6, 22, 16, room === 'arcade' ? '255,110,170' : '110,190,255', 0.45 + 0.1 * Math.sin(tick / 17 + x)); continue }
     put(lampshade(bulb), x - 9, -2)

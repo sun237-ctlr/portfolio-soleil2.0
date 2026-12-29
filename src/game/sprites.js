@@ -83,6 +83,7 @@ export function drawHero(ctx, x, ground, { walking, running, pos, air, rise, lan
 const SIGNS = {
   school: ['LYCÉE', 75, 144], campus: ['IUT DOUALA', 76, 83], office: ['DIGIPLUS', 76, 149], townhall: ['e-MAIRIE', 75, 96],
   board: ['TASKFLOW', 78, 46], arcade: ['OBSIDIAN', 78, 60], servers: ['LOCAL AI', 77, 40], mail: ['CONTACT', 76, 76],
+  aya: ['AYA', 80, 132], ohren: ['OHREN', 80, 135], cyber: ['CYBERSÉCURITÉ', 80, 110],
 }
 
 // Parties animées, dessinées par-dessus l'image préparée. (l, t) = coin haut gauche.
@@ -100,6 +101,19 @@ const LIVE = {
   },
   servers(ctx, box, t) {
     for (let k = 0; k < 3; k++) for (let j = 0; j < 8; j++) box((j * 3 + k + Math.floor(t / 12)) % 4 ? '#9caf88' : '#ffcf7a', 38 + k * 44, 79 + j * 12, 3, 2)
+  },
+  // le croissant des phases tourne autour du cycle
+  aya(ctx, box, t) {
+    for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, on = i === Math.floor(t / 18) % 12; box(on ? '#fdf8f2' : ['#c4546e', '#f59e0b', '#22c55e'][Math.floor(i / 4)], Math.round(79 + Math.cos(a) * 17), Math.round(82 + Math.sin(a) * 17), on ? 5 : 3, on ? 5 : 3) }
+  },
+  // les ondes sonores à côté du casque
+  ohren(ctx, box, t) {
+    const n = Math.floor(t / 10) % 4
+    for (let i = 0; i < n; i++) for (const s of [-1, 1]) box('#f59e0b', 80 + s * (37 + i * 5), 62 - i * 3, 2, 8 + i * 6)
+  },
+  cyber(ctx, box, t) {
+    box(Math.floor(t / 30) % 2 ? '#9cf0b8' : '#2f4a55', 79, 18, 4, 4)
+    for (let i = 0; i < 6; i++) box((i + Math.floor(t / 14)) % 3 ? '#9cf0b8' : '#ffcf7a', 62 + i * 7, 113, 3, 2)
   },
   mail(ctx, box, t) { if (Math.floor(t / 30) % 2) box('#fff0c4', 119, 82, 3, 11) },
 }
@@ -138,6 +152,7 @@ export function drawScene(ctx, name, x, ground, tick, lit) {
 const SHINE = {
   board: [[78, 92, 80, 60, '255,236,220']], arcade: [[76, 98, 44, 40, '150,120,255'], [78, 59, 48, 20, '255,160,190']],
   servers: [[33, 120, 34, 70, '120,220,170'], [77, 112, 34, 80, '120,190,255'], [121, 120, 34, 70, '120,220,170']],
+  aya: [[80, 83, 46, 40, '255,160,190']], ohren: [[80, 62, 56, 30, '255,200,110']], cyber: [[80, 70, 44, 46, '110,240,180']],
   townhall: [[75, 78, 40, 36, '255,220,160']], mail: [[76, 112, 48, 40, '255,200,170']], office: [[76, 33, 56, 16, '255,160,160']],
 }
 
@@ -157,7 +172,7 @@ export function lightScene(ctx, name, x, ground, night, tick) {
   }
   const pulse = 0.85 + 0.15 * Math.sin(tick / 17)
   for (const [sx, sy, rx, ry, rgb] of SHINE[name] || []) glow(ctx, left + sx, top + sy, rx, ry, rgb, 0.3 * night * pulse)
-  if (name === 'arcade' || name === 'servers' || name === 'board') LIVE[name](ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
+  if (['arcade', 'servers', 'board', 'aya', 'cyber'].includes(name)) LIVE[name](ctx, (c, bx, by, w, h) => { ctx.fillStyle = c; ctx.fillRect(left + bx, top + by, w, h) }, tick)
   // l'enseigne reste éclairée
   const [, sx, sy] = SIGNS[name]
   ctx.globalAlpha = night

@@ -14,6 +14,9 @@ const SHELLS = {
   board: ['#b9735c', '#a9634e', '#6e463a', '#8a6246', '#5c3c2e', 'planks'],
   arcade: ['#2c2244', '#342850', '#1d1633', '#241c40', '#4a3a70', 'carpet'],
   servers: ['#2e3448', '#353c53', '#232838', '#2a2f42', '#454d68', 'grid'],
+  aya: ['#f3d8d4', '#ecccc8', '#c97c5d', '#b98d74', '#8a6250', 'planks'],
+  ohren: ['#f1dfae', '#e8d39c', '#5d6b8a', '#9a7254', '#6e4c38', 'planks'],
+  cyber: ['#2f4a55', '#355460', '#22363f', '#24343c', '#3f6470', 'grid'],
 }
 
 const shells = new Map()
@@ -156,7 +159,7 @@ export const rack = (seed) => hd(`rack${seed}`, 24, 70, ({ r, ell, limb }) => {
 
 /* ───────── Premier plan : la table de chaque lieu ───────── */
 export const table = (room) => hd(`table-${room}`, 66, 34, ({ r, ell, poly, limb }) => {
-  const metal = room === 'arcade' || room === 'servers'
+  const metal = room === 'arcade' || room === 'servers' || room === 'cyber'
   const [wood, light, dark] = metal ? ['#545c74', '#7b849c', '#2a2f42'] : ['#a67c5b', '#caa07a', '#6b4a32']
   r(dark, 14, 32, 7, 34); r(dark, 111, 32, 7, 34); r(dark, 20, 50, 92, 4)
   r(wood, 4, 22, 124, 9); r(light, 4, 22, 124, 3); r(dark, 4, 29, 124, 3)
@@ -172,6 +175,6 @@ export const table = (room) => hd(`table-${room}`, 66, 34, ({ r, ell, poly, limb
     // ordinateur portable, tasse et carnet
     poly('#9aa3b8', [[44, 2], [86, 2], [88, 20], [42, 20]]); r('#c9d0e0', 46, 4, 38, 2); ell('#fdf8f2', 65, 11, 3, 3); r('#c9d0e0', 36, 19, 58, 4)
     r('#f4ece2', 104, 9, 12, 13); r('#c4646a', 104, 13, 12, 4); r('#f4ece2', 116, 12, 4, 2); r('#f4ece2', 118, 14, 2, 4); r('#f4ece2', 116, 17, 4, 2)
-    r(room === 'servers' ? '#9cf0b8' : '#e8c372', 12, 17, 24, 5); r('#fdf8f2', 14, 15, 20, 2)
+    r(room === 'servers' || room === 'cyber' ? '#9cf0b8' : '#e8c372', 12, 17, 24, 5); r('#fdf8f2', 14, 15, 20, 2)
   }
 })
